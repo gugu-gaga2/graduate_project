@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.smcom.mapper.CommunityMapper">
+    <resultMap id="BaseResultMap" type="com.example.smcom.pojo.Community">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="code" property="code"/>
+        <result column="address" property="address"/>
+        <result column="total_area" property="totalArea"/>
+        <result column="total_buildings" property="totalBuildings"/>
+        <result column="total_units" property="totalUnits"/>
+        <result column="total_households" property="totalHouseholds"/>
+        <result column="developer" property="developer"/>
+        <result column="property_company" property="propertyCompany"/>
+        <result column="contact_phone" property="contactPhone"/>
+        <result column="description" property="description"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, name, code, address, total_area, total_buildings, total_units, total_households,
+        developer, property_company, contact_phone, description, status, create_time, update_time
+    </sql>
+
+    <select id="selectByPrimaryKey" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM community WHERE id = #{id}
+    </select>
+
+    <select id="selectByCode" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM community WHERE code = #{code}
+    </select>
+
+    <select id="selectByStatus" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM community WHERE status = #{status}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM community ORDER BY create_time DESC
+    </select>
+
+    <insert id="insertSelective" parameterType="com.example.smcom.pojo.Community" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO community
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="name != null">name,</if>
+            <if test="code != null">code,</if>
+            <if test="address != null">address,</if>
+            <if test="totalArea != null">total_area,</if>
+            <if test="totalBuildings != null">total_buildings,</if>
+            <if test="totalUnits != null">total_units,</if>
+            <if test="totalHouseholds != null">total_households,</if>
+            <if test="developer != null">developer,</if>
+            <if test="propertyCompany != null">property_company,</if>
+            <if test="contactPhone != null">contact_phone,</if>
+            <if test="description != null">description,</if>
+            <if test="status != null">status,</if>
+        </trim>
+        <trim prefix="VALUES (" suffix=")" suffixOverrides=",">
+            <if test="name != null">#{name},</if>
+            <if test="code != null">#{code},</if>
+            <if test="address != null">#{address},</if>
+            <if test="totalArea != null">#{totalArea},</if>
+            <if test="totalBuildings != null">#{totalBuildings},</if>
+            <if test="totalUnits != null">#{totalUnits},</if>
+            <if test="totalHouseholds != null">#{totalHouseholds},</if>
+            <if test="developer != null">#{developer},</if>
+            <if test="propertyCompany != null">#{propertyCompany},</if>
+            <if test="contactPhone != null">#{contactPhone},</if>
+            <if test="description != null">#{description},</if>
+            <if test="status != null">#{status},</if>
+        </trim>
+    </insert>
+
+    <update id="updateByPrimaryKeySelective" parameterType="com.example.smcom.pojo.Community">
+        UPDATE community
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="code != null">code = #{code},</if>
+            <if test="address != null">address = #{address},</if>
+            <if test="totalArea != null">total_area = #{totalArea},</if>
+            <if test="totalBuildings != null">total_buildings = #{totalBuildings},</if>
+            <if test="totalUnits != null">total_units = #{totalUnits},</if>
+            <if test="totalHouseholds != null">total_households = #{totalHouseholds},</if>
+            <if test="developer != null">developer = #{developer},</if>
+            <if test="propertyCompany != null">property_company = #{propertyCompany},</if>
+            <if test="contactPhone != null">contact_phone = #{contactPhone},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="status != null">status = #{status},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteByPrimaryKey">
+        DELETE FROM community WHERE id = #{id}
+    </delete>
+</mapper>

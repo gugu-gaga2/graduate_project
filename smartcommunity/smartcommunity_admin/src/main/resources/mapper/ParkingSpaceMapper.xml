@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.smcom.mapper.ParkingSpaceMapper">
+    <resultMap id="BaseResultMap" type="com.example.smcom.pojo.ParkingSpace">
+        <id column="id" property="id"/>
+        <result column="space_no" property="spaceNo"/>
+        <result column="area_code" property="areaCode"/>
+        <result column="area_name" property="areaName"/>
+        <result column="floor" property="floor"/>
+        <result column="space_type" property="spaceType"/>
+        <result column="status" property="status"/>
+        <result column="owner_id" property="ownerId"/>
+        <result column="owner_name" property="ownerName"/>
+        <result column="owner_phone" property="ownerPhone"/>
+        <result column="price" property="price"/>
+        <result column="rent_price" property="rentPrice"/>
+        <result column="area_size" property="areaSize"/>
+        <result column="remark" property="remark"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, space_no, area_code, area_name, floor, space_type, status, owner_id, 
+        owner_name, owner_phone, price, rent_price, area_size, remark, create_time, update_time
+    </sql>
+
+    <select id="selectByPrimaryKey" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM parking_space WHERE id = #{id}
+    </select>
+
+    <select id="selectBySpaceNo" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM parking_space WHERE space_no = #{spaceNo}
+    </select>
+
+    <select id="selectByStatus" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM parking_space WHERE status = #{status} ORDER BY space_no ASC
+    </select>
+
+    <select id="selectByOwnerId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM parking_space WHERE owner_id = #{ownerId}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM parking_space ORDER BY space_no ASC
+    </select>
+
+    <select id="countByStatus" resultType="int">
+        SELECT COUNT(*) FROM parking_space WHERE status = #{status}
+    </select>
+
+    <insert id="insertSelective" parameterType="com.example.smcom.pojo.ParkingSpace" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO parking_space
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="spaceNo != null">space_no,</if>
+            <if test="areaCode != null">area_code,</if>
+            <if test="areaName != null">area_name,</if>
+            <if test="floor != null">floor,</if>
+            <if test="spaceType != null">space_type,</if>
+            <if test="status != null">status,</if>
+            <if test="ownerId != null">owner_id,</if>
+            <if test="ownerName != null">owner_name,</if>
+            <if test="ownerPhone != null">owner_phone,</if>
+            <if test="price != null">price,</if>
+            <if test="rentPrice != null">rent_price,</if>
+            <if test="areaSize != null">area_size,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="VALUES (" suffix=")" suffixOverrides=",">
+            <if test="spaceNo != null">#{spaceNo},</if>
+            <if test="areaCode != null">#{areaCode},</if>
+            <if test="areaName != null">#{areaName},</if>
+            <if test="floor != null">#{floor},</if>
+            <if test="spaceType != null">#{spaceType},</if>
+            <if test="status != null">#{status},</if>
+            <if test="ownerId != null">#{ownerId},</if>
+            <if test="ownerName != null">#{ownerName},</if>
+            <if test="ownerPhone != null">#{ownerPhone},</if>
+            <if test="price != null">#{price},</if>
+            <if test="rentPrice != null">#{rentPrice},</if>
+            <if test="areaSize != null">#{areaSize},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <update id="updateByPrimaryKeySelective" parameterType="com.example.smcom.pojo.ParkingSpace">
+        UPDATE parking_space
+        <set>
+            <if test="spaceNo != null">space_no = #{spaceNo},</if>
+            <if test="areaCode != null">area_code = #{areaCode},</if>
+            <if test="areaName != null">area_name = #{areaName},</if>
+            <if test="floor != null">floor = #{floor},</if>
+            <if test="spaceType != null">space_type = #{spaceType},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="ownerId != null">owner_id = #{ownerId},</if>
+            <if test="ownerName != null">owner_name = #{ownerName},</if>
+            <if test="ownerPhone != null">owner_phone = #{ownerPhone},</if>
+            <if test="price != null">price = #{price},</if>
+            <if test="rentPrice != null">rent_price = #{rentPrice},</if>
+            <if test="areaSize != null">area_size = #{areaSize},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE parking_space SET status = #{status} WHERE id = #{id}
+    </update>
+
+    <delete id="deleteByPrimaryKey">
+        DELETE FROM parking_space WHERE id = #{id}
+    </delete>
+</mapper>

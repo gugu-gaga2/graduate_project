@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.smcom.mapper.ResidentMapper">
+    <resultMap id="BaseResultMap" type="com.example.smcom.pojo.Resident">
+        <id column="id" property="id"/>
+        <result column="community_id" property="communityId"/>
+        <result column="house_id" property="houseId"/>
+        <result column="name" property="name"/>
+        <result column="gender" property="gender"/>
+        <result column="birth_date" property="birthDate"/>
+        <result column="id_card" property="idCard"/>
+        <result column="phone" property="phone"/>
+        <result column="resident_type" property="residentType"/>
+        <result column="relation_to_owner" property="relationToOwner"/>
+        <result column="move_in_date" property="moveInDate"/>
+        <result column="move_out_date" property="moveOutDate"/>
+        <result column="is_owner" property="isOwner"/>
+        <result column="emergency_contact" property="emergencyContact"/>
+        <result column="emergency_phone" property="emergencyPhone"/>
+        <result column="remark" property="remark"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, community_id, house_id, name, gender, birth_date, id_card, phone,
+        resident_type, relation_to_owner, move_in_date, move_out_date, is_owner,
+        emergency_contact, emergency_phone, remark, status, create_time, update_time
+    </sql>
+
+    <select id="selectByPrimaryKey" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM resident WHERE id = #{id}
+    </select>
+
+    <select id="selectByIdCard" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM resident WHERE id_card = #{idCard}
+    </select>
+
+    <select id="selectByCommunityId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM resident WHERE community_id = #{communityId} ORDER BY name
+    </select>
+
+    <select id="selectByHouseId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM resident WHERE house_id = #{houseId} ORDER BY name
+    </select>
+
+    <select id="selectByName" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM resident WHERE name LIKE CONCAT('%', #{name}, '%')
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM resident ORDER BY community_id, name
+    </select>
+
+    <insert id="insertSelective" parameterType="com.example.smcom.pojo.Resident" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO resident
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="communityId != null">community_id,</if>
+            <if test="houseId != null">house_id,</if>
+            <if test="name != null">name,</if>
+            <if test="gender != null">gender,</if>
+            <if test="birthDate != null">birth_date,</if>
+            <if test="idCard != null">id_card,</if>
+            <if test="phone != null">phone,</if>
+            <if test="residentType != null">resident_type,</if>
+            <if test="relationToOwner != null">relation_to_owner,</if>
+            <if test="moveInDate != null">move_in_date,</if>
+            <if test="moveOutDate != null">move_out_date,</if>
+            <if test="isOwner != null">is_owner,</if>
+            <if test="emergencyContact != null">emergency_contact,</if>
+            <if test="emergencyPhone != null">emergency_phone,</if>
+            <if test="remark != null">remark,</if>
+            <if test="status != null">status,</if>
+        </trim>
+        <trim prefix="VALUES (" suffix=")" suffixOverrides=",">
+            <if test="communityId != null">#{communityId},</if>
+            <if test="houseId != null">#{houseId},</if>
+            <if test="name != null">#{name},</if>
+            <if test="gender != null">#{gender},</if>
+            <if test="birthDate != null">#{birthDate},</if>
+            <if test="idCard != null">#{idCard},</if>
+            <if test="phone != null">#{phone},</if>
+            <if test="residentType != null">#{residentType},</if>
+            <if test="relationToOwner != null">#{relationToOwner},</if>
+            <if test="moveInDate != null">#{moveInDate},</if>
+            <if test="moveOutDate != null">#{moveOutDate},</if>
+            <if test="isOwner != null">#{isOwner},</if>
+            <if test="emergencyContact != null">#{emergencyContact},</if>
+            <if test="emergencyPhone != null">#{emergencyPhone},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="status != null">#{status},</if>
+        </trim>
+    </insert>
+
+    <update id="updateByPrimaryKeySelective" parameterType="com.example.smcom.pojo.Resident">
+        UPDATE resident
+        <set>
+            <if test="communityId != null">community_id = #{communityId},</if>
+            <if test="houseId != null">house_id = #{houseId},</if>
+            <if test="name != null">name = #{name},</if>
+            <if test="gender != null">gender = #{gender},</if>
+            <if test="birthDate != null">birth_date = #{birthDate},</if>
+            <if test="idCard != null">id_card = #{idCard},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="residentType != null">resident_type = #{residentType},</if>
+            <if test="relationToOwner != null">relation_to_owner = #{relationToOwner},</if>
+            <if test="moveInDate != null">move_in_date = #{moveInDate},</if>
+            <if test="moveOutDate != null">move_out_date = #{moveOutDate},</if>
+            <if test="isOwner != null">is_owner = #{isOwner},</if>
+            <if test="emergencyContact != null">emergency_contact = #{emergencyContact},</if>
+            <if test="emergencyPhone != null">emergency_phone = #{emergencyPhone},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="status != null">status = #{status},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteByPrimaryKey">
+        DELETE FROM resident WHERE id = #{id}
+    </delete>
+</mapper>

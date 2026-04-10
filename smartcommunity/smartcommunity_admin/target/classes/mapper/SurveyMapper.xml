@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.smcom.mapper.SurveyMapper">
+    <resultMap id="BaseResultMap" type="com.example.smcom.pojo.Survey">
+        <id column="id" property="id"/>
+        <result column="title" property="title"/>
+        <result column="description" property="description"/>
+        <result column="survey_type" property="surveyType"/>
+        <result column="start_time" property="startTime"/>
+        <result column="end_time" property="endTime"/>
+        <result column="is_anonymous" property="isAnonymous"/>
+        <result column="max_answers" property="maxAnswers"/>
+        <result column="current_answers" property="currentAnswers"/>
+        <result column="status" property="status"/>
+        <result column="admin_id" property="adminId"/>
+        <result column="admin_name" property="adminName"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, title, description, survey_type, start_time, end_time, is_anonymous,
+        max_answers, current_answers, status, admin_id, admin_name, create_time, update_time
+    </sql>
+
+    <select id="selectByPrimaryKey" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM survey WHERE id = #{id}
+    </select>
+
+    <select id="selectByStatus" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM survey WHERE status = #{status} ORDER BY create_time DESC
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM survey ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByKeywordAndStatus" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM survey
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (title LIKE CONCAT('%', #{keyword}, '%') OR description LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="countByStatus" resultType="int">
+        SELECT COUNT(*) FROM survey WHERE status = #{status}
+    </select>
+
+    <insert id="insertSelective" parameterType="com.example.smcom.pojo.Survey" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO survey
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="title != null">title,</if>
+            <if test="description != null">description,</if>
+            <if test="surveyType != null">survey_type,</if>
+            <if test="startTime != null">start_time,</if>
+            <if test="endTime != null">end_time,</if>
+            <if test="isAnonymous != null">is_anonymous,</if>
+            <if test="maxAnswers != null">max_answers,</if>
+            <if test="currentAnswers != null">current_answers,</if>
+            <if test="status != null">status,</if>
+            <if test="adminId != null">admin_id,</if>
+            <if test="adminName != null">admin_name,</if>
+        </trim>
+        <trim prefix="VALUES (" suffix=")" suffixOverrides=",">
+            <if test="title != null">#{title},</if>
+            <if test="description != null">#{description},</if>
+            <if test="surveyType != null">#{surveyType},</if>
+            <if test="startTime != null">#{startTime},</if>
+            <if test="endTime != null">#{endTime},</if>
+            <if test="isAnonymous != null">#{isAnonymous},</if>
+            <if test="maxAnswers != null">#{maxAnswers},</if>
+            <if test="currentAnswers != null">#{currentAnswers},</if>
+            <if test="status != null">#{status},</if>
+            <if test="adminId != null">#{adminId},</if>
+            <if test="adminName != null">#{adminName},</if>
+        </trim>
+    </insert>
+
+    <update id="updateByPrimaryKeySelective" parameterType="com.example.smcom.pojo.Survey">
+        UPDATE survey
+        <set>
+            <if test="title != null">title = #{title},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="surveyType != null">survey_type = #{surveyType},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="isAnonymous != null">is_anonymous = #{isAnonymous},</if>
+            <if test="maxAnswers != null">max_answers = #{maxAnswers},</if>
+            <if test="currentAnswers != null">current_answers = #{currentAnswers},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="adminId != null">admin_id = #{adminId},</if>
+            <if test="adminName != null">admin_name = #{adminName},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <update id="incrementAnswerCount">
+        UPDATE survey SET current_answers = current_answers + 1 WHERE id = #{id}
+    </update>
+
+    <delete id="deleteByPrimaryKey">
+        DELETE FROM survey WHERE id = #{id}
+    </delete>
+    
+    <!-- 自动结束过期问卷：将状态为1且截止时间已过的问卷状态改为2 -->
+    <update id="autoEndExpiredSurveys">
+        UPDATE survey SET status = 2 
+        WHERE status = 1 AND end_time IS NOT NULL AND end_time &lt; NOW()
+    </update>
+    
+    <!-- 统计问卷问题数量 -->
+    <select id="countQuestionsBySurveyId" resultType="int">
+        SELECT COUNT(*) FROM survey_question WHERE survey_id = #{surveyId}
+    </select>
+</mapper>

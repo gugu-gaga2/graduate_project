@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.smcom.mapper.ParkingPaymentMapper">
+    <resultMap id="BaseResultMap" type="com.example.smcom.pojo.ParkingPayment">
+        <id column="id" property="id"/>
+        <result column="rental_id" property="rentalId"/>
+        <result column="payment_no" property="paymentNo"/>
+        <result column="payment_amount" property="paymentAmount"/>
+        <result column="payment_type" property="paymentType"/>
+        <result column="payment_time" property="paymentTime"/>
+        <result column="payment_method" property="paymentMethod"/>
+        <result column="status" property="status"/>
+        <result column="remark" property="remark"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, rental_id, payment_no, payment_amount, payment_type, payment_time, 
+        payment_method, status, remark, create_time, update_time
+    </sql>
+
+    <select id="selectByPrimaryKey" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM parking_payment WHERE id = #{id}
+    </select>
+
+    <select id="selectByPaymentNo" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM parking_payment WHERE payment_no = #{paymentNo}
+    </select>
+
+    <select id="selectByRentalId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM parking_payment WHERE rental_id = #{rentalId} ORDER BY create_time ASC
+    </select>
+
+    <insert id="insertSelective" parameterType="com.example.smcom.pojo.ParkingPayment" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO parking_payment
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="rentalId != null">rental_id,</if>
+            <if test="paymentNo != null">payment_no,</if>
+            <if test="paymentAmount != null">payment_amount,</if>
+            <if test="paymentType != null">payment_type,</if>
+            <if test="paymentTime != null">payment_time,</if>
+            <if test="paymentMethod != null">payment_method,</if>
+            <if test="status != null">status,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="VALUES (" suffix=")" suffixOverrides=",">
+            <if test="rentalId != null">#{rentalId},</if>
+            <if test="paymentNo != null">#{paymentNo},</if>
+            <if test="paymentAmount != null">#{paymentAmount},</if>
+            <if test="paymentType != null">#{paymentType},</if>
+            <if test="paymentTime != null">#{paymentTime},</if>
+            <if test="paymentMethod != null">#{paymentMethod},</if>
+            <if test="status != null">#{status},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <update id="updateByPrimaryKeySelective" parameterType="com.example.smcom.pojo.ParkingPayment">
+        UPDATE parking_payment
+        <set>
+            <if test="rentalId != null">rental_id = #{rentalId},</if>
+            <if test="paymentNo != null">payment_no = #{paymentNo},</if>
+            <if test="paymentAmount != null">payment_amount = #{paymentAmount},</if>
+            <if test="paymentType != null">payment_type = #{paymentType},</if>
+            <if test="paymentTime != null">payment_time = #{paymentTime},</if>
+            <if test="paymentMethod != null">payment_method = #{paymentMethod},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteByPrimaryKey">
+        DELETE FROM parking_payment WHERE id = #{id}
+    </delete>
+</mapper>

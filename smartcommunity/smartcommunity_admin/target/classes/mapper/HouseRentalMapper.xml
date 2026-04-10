@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.smcom.mapper.HouseRentalMapper">
+    <resultMap id="BaseResultMap" type="com.example.smcom.pojo.HouseRental">
+        <id column="id" property="id"/>
+        <result column="contract_no" property="contractNo"/>
+        <result column="house_id" property="houseId"/>
+        <result column="house_no" property="houseNo"/>
+        <result column="community_id" property="communityId"/>
+        <result column="community_name" property="communityName"/>
+        <result column="customer_id" property="customerId"/>
+        <result column="customer_name" property="customerName"/>
+        <result column="customer_phone" property="customerPhone"/>
+        <result column="deal_type" property="dealType"/>
+        <result column="months" property="months"/>
+        <result column="start_date" property="startDate"/>
+        <result column="end_date" property="endDate"/>
+        <result column="deal_price" property="dealPrice"/>
+        <result column="payment_method" property="paymentMethod"/>
+        <result column="payment_status" property="paymentStatus"/>
+        <result column="status" property="status"/>
+        <result column="admin_id" property="adminId"/>
+        <result column="admin_name" property="adminName"/>
+        <result column="contract_file" property="contractFile"/>
+        <result column="remark" property="remark"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, contract_no, house_id, house_no, community_id, community_name, customer_id,
+        customer_name, customer_phone, deal_type, months, start_date, end_date, deal_price,
+        payment_method, payment_status, status, admin_id, admin_name, contract_file,
+        remark, create_time, update_time
+    </sql>
+
+    <select id="selectByPrimaryKey" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM house_rental WHERE id = #{id}
+    </select>
+
+    <select id="selectByContractNo" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM house_rental WHERE contract_no = #{contractNo}
+    </select>
+
+    <select id="selectByCustomerId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM house_rental 
+        WHERE customer_id = #{customerId} ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByHouseId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM house_rental 
+        WHERE house_id = #{houseId} ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByCommunityId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM house_rental 
+        WHERE community_id = #{communityId} ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByStatus" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM house_rental 
+        WHERE status = #{status} ORDER BY create_time DESC
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM house_rental ORDER BY create_time DESC
+    </select>
+
+    <insert id="insertSelective" parameterType="com.example.smcom.pojo.HouseRental" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO house_rental
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="contractNo != null">contract_no,</if>
+            <if test="houseId != null">house_id,</if>
+            <if test="houseNo != null">house_no,</if>
+            <if test="communityId != null">community_id,</if>
+            <if test="communityName != null">community_name,</if>
+            <if test="customerId != null">customer_id,</if>
+            <if test="customerName != null">customer_name,</if>
+            <if test="customerPhone != null">customer_phone,</if>
+            <if test="dealType != null">deal_type,</if>
+            <if test="months != null">months,</if>
+            <if test="startDate != null">start_date,</if>
+            <if test="endDate != null">end_date,</if>
+            <if test="dealPrice != null">deal_price,</if>
+            <if test="paymentMethod != null">payment_method,</if>
+            <if test="paymentStatus != null">payment_status,</if>
+            <if test="status != null">status,</if>
+            <if test="adminId != null">admin_id,</if>
+            <if test="adminName != null">admin_name,</if>
+            <if test="contractFile != null">contract_file,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="VALUES (" suffix=")" suffixOverrides=",">
+            <if test="contractNo != null">#{contractNo},</if>
+            <if test="houseId != null">#{houseId},</if>
+            <if test="houseNo != null">#{houseNo},</if>
+            <if test="communityId != null">#{communityId},</if>
+            <if test="communityName != null">#{communityName},</if>
+            <if test="customerId != null">#{customerId},</if>
+            <if test="customerName != null">#{customerName},</if>
+            <if test="customerPhone != null">#{customerPhone},</if>
+            <if test="dealType != null">#{dealType},</if>
+            <if test="months != null">#{months},</if>
+            <if test="startDate != null">#{startDate},</if>
+            <if test="endDate != null">#{endDate},</if>
+            <if test="dealPrice != null">#{dealPrice},</if>
+            <if test="paymentMethod != null">#{paymentMethod},</if>
+            <if test="paymentStatus != null">#{paymentStatus},</if>
+            <if test="status != null">#{status},</if>
+            <if test="adminId != null">#{adminId},</if>
+            <if test="adminName != null">#{adminName},</if>
+            <if test="contractFile != null">#{contractFile},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <update id="updateByPrimaryKeySelective" parameterType="com.example.smcom.pojo.HouseRental">
+        UPDATE house_rental
+        <set>
+            <if test="contractNo != null">contract_no = #{contractNo},</if>
+            <if test="houseId != null">house_id = #{houseId},</if>
+            <if test="houseNo != null">house_no = #{houseNo},</if>
+            <if test="communityId != null">community_id = #{communityId},</if>
+            <if test="communityName != null">community_name = #{communityName},</if>
+            <if test="customerId != null">customer_id = #{customerId},</if>
+            <if test="customerName != null">customer_name = #{customerName},</if>
+            <if test="customerPhone != null">customer_phone = #{customerPhone},</if>
+            <if test="dealType != null">deal_type = #{dealType},</if>
+            <if test="months != null">months = #{months},</if>
+            <if test="startDate != null">start_date = #{startDate},</if>
+            <if test="endDate != null">end_date = #{endDate},</if>
+            <if test="dealPrice != null">deal_price = #{dealPrice},</if>
+            <if test="paymentMethod != null">payment_method = #{paymentMethod},</if>
+            <if test="paymentStatus != null">payment_status = #{paymentStatus},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="adminId != null">admin_id = #{adminId},</if>
+            <if test="adminName != null">admin_name = #{adminName},</if>
+            <if test="contractFile != null">contract_file = #{contractFile},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteByPrimaryKey">
+        DELETE FROM house_rental WHERE id = #{id}
+    </delete>
+</mapper>

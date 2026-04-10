@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.smcom.mapper.RepairOrderMapper">
+    <resultMap id="BaseResultMap" type="com.example.smcom.pojo.RepairOrder">
+        <id column="id" property="id"/>
+        <result column="order_no" property="orderNo"/>
+        <result column="customer_id" property="customerId"/>
+        <result column="customer_name" property="customerName"/>
+        <result column="contact_phone" property="contactPhone"/>
+        <result column="address" property="address"/>
+        <result column="repair_type" property="repairType"/>
+        <result column="repair_content" property="repairContent"/>
+        <result column="images" property="images"/>
+        <result column="urgency_level" property="urgencyLevel"/>
+        <result column="status" property="status"/>
+        <result column="assignee_id" property="assigneeId"/>
+        <result column="assignee_name" property="assigneeName"/>
+        <result column="assign_time" property="assignTime"/>
+        <result column="complete_time" property="completeTime"/>
+        <result column="repair_result" property="repairResult"/>
+        <result column="feedback" property="feedback"/>
+        <result column="rating" property="rating"/>
+        <result column="admin_id" property="adminId"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, order_no, customer_id, customer_name, contact_phone, address, repair_type, 
+        repair_content, images, urgency_level, status, assignee_id, assignee_name, 
+        assign_time, complete_time, repair_result, feedback, rating, admin_id, 
+        create_time, update_time
+    </sql>
+
+    <select id="selectByPrimaryKey" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM repair_order WHERE id = #{id}
+    </select>
+
+    <select id="selectByOrderNo" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM repair_order WHERE order_no = #{orderNo}
+    </select>
+
+    <select id="selectByCustomerId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM repair_order WHERE customer_id = #{customerId} ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByStatus" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM repair_order WHERE status = #{status} ORDER BY create_time DESC
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM repair_order ORDER BY create_time DESC
+    </select>
+
+    <select id="countByStatus" resultType="int">
+        SELECT COUNT(*) FROM repair_order WHERE status = #{status}
+    </select>
+
+    <insert id="insertSelective" parameterType="com.example.smcom.pojo.RepairOrder" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO repair_order
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="orderNo != null">order_no,</if>
+            <if test="customerId != null">customer_id,</if>
+            <if test="customerName != null">customer_name,</if>
+            <if test="contactPhone != null">contact_phone,</if>
+            <if test="address != null">address,</if>
+            <if test="repairType != null">repair_type,</if>
+            <if test="repairContent != null">repair_content,</if>
+            <if test="images != null">images,</if>
+            <if test="urgencyLevel != null">urgency_level,</if>
+            <if test="status != null">status,</if>
+            <if test="assigneeId != null">assignee_id,</if>
+            <if test="assigneeName != null">assignee_name,</if>
+            <if test="assignTime != null">assign_time,</if>
+            <if test="completeTime != null">complete_time,</if>
+            <if test="repairResult != null">repair_result,</if>
+            <if test="feedback != null">feedback,</if>
+            <if test="rating != null">rating,</if>
+            <if test="adminId != null">admin_id,</if>
+        </trim>
+        <trim prefix="VALUES (" suffix=")" suffixOverrides=",">
+            <if test="orderNo != null">#{orderNo},</if>
+            <if test="customerId != null">#{customerId},</if>
+            <if test="customerName != null">#{customerName},</if>
+            <if test="contactPhone != null">#{contactPhone},</if>
+            <if test="address != null">#{address},</if>
+            <if test="repairType != null">#{repairType},</if>
+            <if test="repairContent != null">#{repairContent},</if>
+            <if test="images != null">#{images},</if>
+            <if test="urgencyLevel != null">#{urgencyLevel},</if>
+            <if test="status != null">#{status},</if>
+            <if test="assigneeId != null">#{assigneeId},</if>
+            <if test="assigneeName != null">#{assigneeName},</if>
+            <if test="assignTime != null">#{assignTime},</if>
+            <if test="completeTime != null">#{completeTime},</if>
+            <if test="repairResult != null">#{repairResult},</if>
+            <if test="feedback != null">#{feedback},</if>
+            <if test="rating != null">#{rating},</if>
+            <if test="adminId != null">#{adminId},</if>
+        </trim>
+    </insert>
+
+    <update id="updateByPrimaryKeySelective" parameterType="com.example.smcom.pojo.RepairOrder">
+        UPDATE repair_order
+        <set>
+            <if test="orderNo != null">order_no = #{orderNo},</if>
+            <if test="customerId != null">customer_id = #{customerId},</if>
+            <if test="customerName != null">customer_name = #{customerName},</if>
+            <if test="contactPhone != null">contact_phone = #{contactPhone},</if>
+            <if test="address != null">address = #{address},</if>
+            <if test="repairType != null">repair_type = #{repairType},</if>
+            <if test="repairContent != null">repair_content = #{repairContent},</if>
+            <if test="images != null">images = #{images},</if>
+            <if test="urgencyLevel != null">urgency_level = #{urgencyLevel},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="assigneeId != null">assignee_id = #{assigneeId},</if>
+            <if test="assigneeName != null">assignee_name = #{assigneeName},</if>
+            <if test="assignTime != null">assign_time = #{assignTime},</if>
+            <if test="completeTime != null">complete_time = #{completeTime},</if>
+            <if test="repairResult != null">repair_result = #{repairResult},</if>
+            <if test="feedback != null">feedback = #{feedback},</if>
+            <if test="rating != null">rating = #{rating},</if>
+            <if test="adminId != null">admin_id = #{adminId},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE repair_order SET status = #{status} WHERE id = #{id}
+    </update>
+
+    <delete id="deleteByPrimaryKey">
+        DELETE FROM repair_order WHERE id = #{id}
+    </delete>
+</mapper>

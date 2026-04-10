@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="SqlDialectMappings">
+    <file url="file://$PROJECT_DIR$/smartcommunity_admin/src/main/resources/sql/init_tables.sql" dialect="MySQL" />
+    <file url="file://$PROJECT_DIR$/smartcommunity_admin/src/main/resources/sql/upgrade_house_rental.sql" dialect="MySQL" />
+    <file url="file://$PROJECT_DIR$/smartcommunity_admin/src/main/resources/sql/upgrade_house_rental_data.sql" dialect="MySQL" />
+    <file url="file://$PROJECT_DIR$/../../毕设/基于Springboot+Vue实现的智慧社区网站系统/基于Springboot+Vue实现的智慧社区网站系统/数据库脚本/smartcommunity2.sql" dialect="MySQL" />
+  </component>
+</project>

@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.smcom.mapper.HouseMapper">
+    <resultMap id="BaseResultMap" type="com.example.smcom.pojo.House">
+        <id column="id" property="id"/>
+        <result column="unit_id" property="unitId"/>
+        <result column="building_id" property="buildingId"/>
+        <result column="community_id" property="communityId"/>
+        <result column="house_no" property="houseNo"/>
+        <result column="floor" property="floor"/>
+        <result column="room_count" property="roomCount"/>
+        <result column="hall_count" property="hallCount"/>
+        <result column="area_size" property="areaSize"/>
+        <result column="house_type" property="houseType"/>
+        <result column="orientation" property="orientation"/>
+        <result column="decoration" property="decoration"/>
+        <result column="property_type" property="propertyType"/>
+        <result column="status" property="status"/>
+        <result column="rent_price" property="rentPrice"/>
+        <result column="sale_price" property="salePrice"/>
+        <result column="owner_id" property="ownerId"/>
+        <result column="owner_name" property="ownerName"/>
+        <result column="owner_phone" property="ownerPhone"/>
+        <result column="description" property="description"/>
+        <result column="images" property="images"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="building_name" property="buildingName"/>
+        <result column="unit_name" property="unitName"/>
+        <result column="community_name" property="communityName"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, unit_id, building_id, community_id, house_no, floor, room_count, hall_count,
+        area_size, house_type, orientation, decoration, property_type, status, 
+        rent_price, sale_price, owner_id, owner_name, owner_phone, description, images,
+        create_time, update_time
+    </sql>
+
+    <select id="selectByPrimaryKey" resultMap="BaseResultMap">
+        SELECT h.*, b.building_name, u.unit_name, c.name AS community_name 
+        FROM house h
+        LEFT JOIN building b ON h.building_id = b.id
+        LEFT JOIN unit u ON h.unit_id = u.id
+        LEFT JOIN community c ON h.community_id = c.id
+        WHERE h.id = #{id}
+    </select>
+
+    <select id="selectByUnitId" resultMap="BaseResultMap">
+        SELECT h.*, b.building_name, u.unit_name, c.name AS community_name 
+        FROM house h
+        LEFT JOIN building b ON h.building_id = b.id
+        LEFT JOIN unit u ON h.unit_id = u.id
+        LEFT JOIN community c ON h.community_id = c.id
+        WHERE h.unit_id = #{unitId} 
+        ORDER BY h.floor, h.house_no
+    </select>
+
+    <select id="selectByBuildingId" resultMap="BaseResultMap">
+        SELECT h.*, b.building_name, u.unit_name, c.name AS community_name 
+        FROM house h
+        LEFT JOIN building b ON h.building_id = b.id
+        LEFT JOIN unit u ON h.unit_id = u.id
+        LEFT JOIN community c ON h.community_id = c.id
+        WHERE h.building_id = #{buildingId} 
+        ORDER BY h.house_no
+    </select>
+
+    <select id="selectByCommunityId" resultMap="BaseResultMap">
+        SELECT h.*, b.building_name, u.unit_name, c.name AS community_name 
+        FROM house h
+        LEFT JOIN building b ON h.building_id = b.id
+        LEFT JOIN unit u ON h.unit_id = u.id
+        LEFT JOIN community c ON h.community_id = c.id
+        WHERE h.community_id = #{communityId} 
+        ORDER BY h.house_no
+    </select>
+
+    <select id="selectByOwnerId" resultMap="BaseResultMap">
+        SELECT h.*, b.building_name, u.unit_name, c.name AS community_name 
+        FROM house h
+        LEFT JOIN building b ON h.building_id = b.id
+        LEFT JOIN unit u ON h.unit_id = u.id
+        LEFT JOIN community c ON h.community_id = c.id
+        WHERE h.owner_id = #{ownerId}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT h.*, b.building_name, u.unit_name, c.name AS community_name 
+        FROM house h
+        LEFT JOIN building b ON h.building_id = b.id
+        LEFT JOIN unit u ON h.unit_id = u.id
+        LEFT JOIN community c ON h.community_id = c.id
+        ORDER BY h.community_id, h.building_id, h.unit_id, h.house_no
+    </select>
+
+    <select id="selectAvailable" resultMap="BaseResultMap">
+        SELECT h.*, b.building_name, u.unit_name, c.name AS community_name 
+        FROM house h
+        LEFT JOIN building b ON h.building_id = b.id
+        LEFT JOIN unit u ON h.unit_id = u.id
+        LEFT JOIN community c ON h.community_id = c.id
+        WHERE h.status = 0 AND (h.rent_price > 0 OR h.sale_price > 0)
+        ORDER BY h.community_id, h.building_id, h.unit_id, h.house_no
+    </select>
+
+    <insert id="insertSelective" parameterType="com.example.smcom.pojo.House" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO house
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="unitId != null">unit_id,</if>
+            <if test="buildingId != null">building_id,</if>
+            <if test="communityId != null">community_id,</if>
+            <if test="houseNo != null">house_no,</if>
+            <if test="floor != null">floor,</if>
+            <if test="roomCount != null">room_count,</if>
+            <if test="hallCount != null">hall_count,</if>
+            <if test="areaSize != null">area_size,</if>
+            <if test="houseType != null">house_type,</if>
+            <if test="orientation != null">orientation,</if>
+            <if test="decoration != null">decoration,</if>
+            <if test="propertyType != null">property_type,</if>
+            <if test="status != null">status,</if>
+            <if test="rentPrice != null">rent_price,</if>
+            <if test="salePrice != null">sale_price,</if>
+            <if test="ownerId != null">owner_id,</if>
+            <if test="ownerName != null">owner_name,</if>
+            <if test="ownerPhone != null">owner_phone,</if>
+            <if test="description != null">description,</if>
+            <if test="images != null">images,</if>
+        </trim>
+        <trim prefix="VALUES (" suffix=")" suffixOverrides=",">
+            <if test="unitId != null">#{unitId},</if>
+            <if test="buildingId != null">#{buildingId},</if>
+            <if test="communityId != null">#{communityId},</if>
+            <if test="houseNo != null">#{houseNo},</if>
+            <if test="floor != null">#{floor},</if>
+            <if test="roomCount != null">#{roomCount},</if>
+            <if test="hallCount != null">#{hallCount},</if>
+            <if test="areaSize != null">#{areaSize},</if>
+            <if test="houseType != null">#{houseType},</if>
+            <if test="orientation != null">#{orientation},</if>
+            <if test="decoration != null">#{decoration},</if>
+            <if test="propertyType != null">#{propertyType},</if>
+            <if test="status != null">#{status},</if>
+            <if test="rentPrice != null">#{rentPrice},</if>
+            <if test="salePrice != null">#{salePrice},</if>
+            <if test="ownerId != null">#{ownerId},</if>
+            <if test="ownerName != null">#{ownerName},</if>
+            <if test="ownerPhone != null">#{ownerPhone},</if>
+            <if test="description != null">#{description},</if>
+            <if test="images != null">#{images},</if>
+        </trim>
+    </insert>
+
+    <update id="updateByPrimaryKeySelective" parameterType="com.example.smcom.pojo.House">
+        UPDATE house
+        <set>
+            <if test="unitId != null">unit_id = #{unitId},</if>
+            <if test="buildingId != null">building_id = #{buildingId},</if>
+            <if test="communityId != null">community_id = #{communityId},</if>
+            <if test="houseNo != null">house_no = #{houseNo},</if>
+            <if test="floor != null">floor = #{floor},</if>
+            <if test="roomCount != null">room_count = #{roomCount},</if>
+            <if test="hallCount != null">hall_count = #{hallCount},</if>
+            <if test="areaSize != null">area_size = #{areaSize},</if>
+            <if test="houseType != null">house_type = #{houseType},</if>
+            <if test="orientation != null">orientation = #{orientation},</if>
+            <if test="decoration != null">decoration = #{decoration},</if>
+            <if test="propertyType != null">property_type = #{propertyType},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="rentPrice != null">rent_price = #{rentPrice},</if>
+            <if test="salePrice != null">sale_price = #{salePrice},</if>
+            <if test="ownerId != null">owner_id = #{ownerId},</if>
+            <if test="ownerName != null">owner_name = #{ownerName},</if>
+            <if test="ownerPhone != null">owner_phone = #{ownerPhone},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="images != null">images = #{images},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteByPrimaryKey">
+        DELETE FROM house WHERE id = #{id}
+    </delete>
+</mapper>

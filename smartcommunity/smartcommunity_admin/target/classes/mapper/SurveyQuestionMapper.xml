@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.smcom.mapper.SurveyQuestionMapper">
+    <resultMap id="BaseResultMap" type="com.example.smcom.pojo.SurveyQuestion">
+        <id column="id" property="id"/>
+        <result column="survey_id" property="surveyId"/>
+        <result column="question_text" property="questionText"/>
+        <result column="question_type" property="questionType"/>
+        <result column="is_required" property="isRequired"/>
+        <result column="sort_order" property="sortOrder"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, survey_id, question_text, question_type, is_required, sort_order, create_time, update_time
+    </sql>
+
+    <select id="selectByPrimaryKey" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM survey_question WHERE id = #{id}
+    </select>
+
+    <select id="selectBySurveyId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM survey_question WHERE survey_id = #{surveyId} ORDER BY sort_order
+    </select>
+
+    <insert id="insertSelective" parameterType="com.example.smcom.pojo.SurveyQuestion" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO survey_question
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="surveyId != null">survey_id,</if>
+            <if test="questionText != null">question_text,</if>
+            <if test="questionType != null">question_type,</if>
+            <if test="isRequired != null">is_required,</if>
+            <if test="sortOrder != null">sort_order,</if>
+        </trim>
+        <trim prefix="VALUES (" suffix=")" suffixOverrides=",">
+            <if test="surveyId != null">#{surveyId},</if>
+            <if test="questionText != null">#{questionText},</if>
+            <if test="questionType != null">#{questionType},</if>
+            <if test="isRequired != null">#{isRequired},</if>
+            <if test="sortOrder != null">#{sortOrder},</if>
+        </trim>
+    </insert>
+
+    <update id="updateByPrimaryKeySelective" parameterType="com.example.smcom.pojo.SurveyQuestion">
+        UPDATE survey_question
+        <set>
+            <if test="surveyId != null">survey_id = #{surveyId},</if>
+            <if test="questionText != null">question_text = #{questionText},</if>
+            <if test="questionType != null">question_type = #{questionType},</if>
+            <if test="isRequired != null">is_required = #{isRequired},</if>
+            <if test="sortOrder != null">sort_order = #{sortOrder},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteByPrimaryKey">
+        DELETE FROM survey_question WHERE id = #{id}
+    </delete>
+
+    <delete id="deleteBySurveyId">
+        DELETE FROM survey_question WHERE survey_id = #{surveyId}
+    </delete>
+</mapper>

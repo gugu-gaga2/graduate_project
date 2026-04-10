@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.smcom.mapper.NoticeReadMapper">
+    <resultMap id="BaseResultMap" type="com.example.smcom.pojo.NoticeRead">
+        <id column="id" property="id"/>
+        <result column="notice_id" property="noticeId"/>
+        <result column="customer_id" property="customerId"/>
+        <result column="read_time" property="readTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, notice_id, customer_id, read_time
+    </sql>
+
+    <select id="selectByPrimaryKey" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM notice_read WHERE id = #{id}
+    </select>
+
+    <select id="selectByNoticeIdAndCustomerId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM notice_read WHERE notice_id = #{noticeId} AND customer_id = #{customerId}
+    </select>
+
+    <select id="selectByNoticeId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM notice_read WHERE notice_id = #{noticeId} ORDER BY read_time DESC
+    </select>
+
+    <select id="selectByCustomerId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM notice_read WHERE customer_id = #{customerId} ORDER BY read_time DESC
+    </select>
+
+    <insert id="insertSelective" parameterType="com.example.smcom.pojo.NoticeRead" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO notice_read
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="noticeId != null">notice_id,</if>
+            <if test="customerId != null">customer_id,</if>
+            <if test="readTime != null">read_time,</if>
+        </trim>
+        <trim prefix="VALUES (" suffix=")" suffixOverrides=",">
+            <if test="noticeId != null">#{noticeId},</if>
+            <if test="customerId != null">#{customerId},</if>
+            <if test="readTime != null">#{readTime},</if>
+        </trim>
+    </insert>
+</mapper>
