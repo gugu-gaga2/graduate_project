@@ -13,6 +13,8 @@ D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\co
 D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\controller\HouseController.java
 D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\mapper\ParkingPaymentMapper.java
 D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\pojo\Customer.java
+D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\service\impl\RoleServiceImpl.java
+D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\mapper\RoleMapper.java
 D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\pojo\HouseRental.java
 D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\pojo\House.java
 D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\mapper\CommunityMapper.java
@@ -21,6 +23,7 @@ D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\co
 D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\controller\UnitController.java
 D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\controller\ProfileController.java
 D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\mapper\NoticeReadMapper.java
+D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\controller\WorkerInfoController.java
 D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\mapper\RepairOrderLogMapper.java
 D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\pojo\Admin.java
 D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\common\Result.java
@@ -33,10 +36,13 @@ D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\co
 D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\pojo\Building.java
 D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\pojo\SurveyAnswer.java
 D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\controller\MerchantController.java
+D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\controller\NearbyServiceController.java
 D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\mapper\HouseMapper.java
+D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\pojo\WorkerInfo.java
 D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\service\impl\NoticeServiceImpl.java
 D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\pojo\ParkingSpace.java
 D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\service\AdminService.java
+D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\service\impl\WorkerInfoServiceImpl.java
 D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\service\RepairOrderService.java
 D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\pojo\Unit.java
 D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\controller\RepairOrderController.java
@@ -58,6 +64,7 @@ D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\co
 D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\controller\NoticeController.java
 D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\pojo\Community.java
 D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\mapper\UnitMapper.java
+D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\service\WorkerInfoService.java
 D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\controller\ParkingSpaceController.java
 D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\dto\RegisterRequest.java
 D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\controller\ParkingRentalController.java
@@ -89,6 +96,7 @@ D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\co
 D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\mapper\AdminMapper.java
 D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\mapper\SurveyOptionMapper.java
 D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\service\impl\ParkingSpaceServiceImpl.java
+D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\mapper\WorkerInfoMapper.java
 D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\mapper\BuildingMapper.java
 D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\service\impl\ParkingRentalServiceImpl.java
 D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\service\ResidentService.java
@@ -98,5 +106,8 @@ D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\co
 D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\pojo\NoticeRead.java
 D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\service\UnitService.java
 D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\controller\ResidentController.java
+D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\pojo\Role.java
 D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\mapper\ResidentMapper.java
 D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\mapper\SurveyQuestionMapper.java
+D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\service\RoleService.java
+D:\软金7班\graduate\code\smartcommunity\smartcommunity_admin\src\main\java\com\example\smcom\controller\RoleController.java

@@ -8,10 +8,15 @@ public interface HouseMapper {
     int updateByPrimaryKeySelective(House record);
     int deleteByPrimaryKey(Long id);
     House selectByPrimaryKey(Long id);
-    List<House> selectByUnitId(Long unitId);
     List<House> selectByBuildingId(Long buildingId);
     List<House> selectByCommunityId(Long communityId);
     List<House> selectByOwnerId(Long ownerId);
     List<House> selectAll();
     List<House> selectAvailable();
+    /**
+     * 带筛选条件的查询
+     * @param house 包含筛选条件的房屋对象
+     * @return 符合条件的房屋列表
+     */
+    List<House> selectByFilters(House house);
 }

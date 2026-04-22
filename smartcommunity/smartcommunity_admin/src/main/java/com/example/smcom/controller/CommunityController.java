@@ -1,6 +1,7 @@
 package com.example.smcom.controller;
 
 import com.example.smcom.common.Result;
+import com.example.smcom.dto.CommunityCreateRequest;
 import com.example.smcom.pojo.Community;
 import com.example.smcom.service.CommunityService;
 import com.github.pagehelper.PageHelper;
@@ -17,9 +18,22 @@ public class CommunityController {
     @Autowired
     private CommunityService communityService;
 
+    /**
+     * 新增社区（仅社区信息，不包含楼栋）
+     */
     @PostMapping
     public Result<Community> create(@RequestBody Community community) {
         Community created = communityService.create(community);
+        return Result.success("创建成功", created);
+    }
+
+    /**
+     * 新增社区（包含楼栋信息）
+     * 例如：汤臣一品社区分为E（东区）、N（北区）、W（西区）
+     */
+    @PostMapping("/with-buildings")
+    public Result<Community> createWithBuildings(@RequestBody CommunityCreateRequest request) {
+        Community created = communityService.createWithBuildings(request);
         return Result.success("创建成功", created);
     }
 

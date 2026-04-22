@@ -3,8 +3,10 @@ package com.example.smcom.service.impl;
 import com.example.smcom.exception.BusinessException;
 import com.example.smcom.mapper.RepairOrderLogMapper;
 import com.example.smcom.mapper.RepairOrderMapper;
+import com.example.smcom.mapper.WorkerInfoMapper;
 import com.example.smcom.pojo.RepairOrder;
 import com.example.smcom.pojo.RepairOrderLog;
+import com.example.smcom.pojo.WorkerInfo;
 import com.example.smcom.service.RepairOrderService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -22,6 +24,9 @@ public class RepairOrderServiceImpl implements RepairOrderService {
 
     @Autowired
     private RepairOrderLogMapper repairOrderLogMapper;
+
+    @Autowired
+    private WorkerInfoMapper workerInfoMapper;
 
     @Override
     @Transactional
@@ -103,6 +108,10 @@ public class RepairOrderServiceImpl implements RepairOrderService {
         order.setAssignTime(new Date());
         order.setStatus(1);
         repairOrderMapper.updateByPrimaryKeySelective(order);
+
+        // 更新维修人员的工作状态为忙碌
+        workerInfoMapper.updateWorkStatus(assigneeId, 1);
+
         // 记录指派日志
         RepairOrderLog log = new RepairOrderLog();
         log.setOrderId(id);
@@ -127,6 +136,12 @@ public class RepairOrderServiceImpl implements RepairOrderService {
         order.setCompleteTime(new Date());
         order.setStatus(2);
         repairOrderMapper.updateByPrimaryKeySelective(order);
+
+        // 更新维修人员的工作状态为空闲
+        if (order.getAssigneeId() != null) {
+            workerInfoMapper.updateWorkStatus(order.getAssigneeId(), 0);
+        }
+
         // 记录完成日志
         RepairOrderLog log = new RepairOrderLog();
         log.setOrderId(id);
@@ -170,5 +185,10 @@ public class RepairOrderServiceImpl implements RepairOrderService {
     @Override
     public int countByStatus(Integer status) {
         return repairOrderMapper.countByStatus(status);
+    }
+
+    @Override
+    public List<RepairOrder> getByAssigneeId(Long customerId) {
+        return repairOrderMapper.selectByAssigneeId(customerId);
     }
 }

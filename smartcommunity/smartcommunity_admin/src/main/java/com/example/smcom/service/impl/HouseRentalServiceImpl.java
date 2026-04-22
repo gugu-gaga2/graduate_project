@@ -1,9 +1,11 @@
 package com.example.smcom.service.impl;
 
 import com.example.smcom.exception.BusinessException;
+import com.example.smcom.mapper.CustomerMapper;
 import com.example.smcom.mapper.HouseMapper;
 import com.example.smcom.mapper.HouseRentalMapper;
 import com.example.smcom.mapper.ResidentMapper;
+import com.example.smcom.pojo.Customer;
 import com.example.smcom.pojo.House;
 import com.example.smcom.pojo.HouseRental;
 import com.example.smcom.pojo.Resident;
@@ -28,6 +30,9 @@ public class HouseRentalServiceImpl implements HouseRentalService {
 
     @Autowired
     private ResidentMapper residentMapper;
+
+    @Autowired
+    private CustomerMapper customerMapper;
 
     @Override
     @Transactional
@@ -64,6 +69,15 @@ public class HouseRentalServiceImpl implements HouseRentalService {
         rental.setHouseNo(house.getHouseNo());
         rental.setCommunityId(house.getCommunityId());
         rental.setPaymentStatus(0); // 未支付
+
+        // 从Customer表查询真实姓名
+        if (rental.getCustomerId() != null) {
+            Customer customer = customerMapper.selectByPrimaryKey(rental.getCustomerId());
+            if (customer != null && customer.getRealName() != null) {
+                rental.setCustomerName(customer.getRealName());
+            }
+        }
+
         houseRentalMapper.insertSelective(rental);
         return rental;
     }
@@ -139,6 +153,9 @@ public class HouseRentalServiceImpl implements HouseRentalService {
             // 自动将用户添加到居民列表
             addCustomerToResident(rental, house);
         }
+
+        // 更新用户类型为居民（userType=1）
+        updateCustomerToResident(rental.getCustomerId());
     }
 
     @Override
@@ -195,7 +212,7 @@ public class HouseRentalServiceImpl implements HouseRentalService {
         resident.setHouseId(house.getId());
         resident.setName(rental.getCustomerName());
         resident.setPhone(rental.getCustomerPhone());
-        
+
         // 根据交易类型设置居住类型：购买=业主，租赁=租户
         if (rental.getDealType() == 2) {
             resident.setResidentType(1); // 业主
@@ -204,11 +221,26 @@ public class HouseRentalServiceImpl implements HouseRentalService {
             resident.setResidentType(2); // 租户
             resident.setIsOwner(0);
         }
-        
-       resident.setMoveInDate(new Date());
+
+        resident.setMoveInDate(new Date());
         resident.setStatus(1); // 居住中
         resident.setRemark("通过房屋租买系统自动录入");
-        
+
         residentMapper.insertSelective(resident);
+    }
+
+    /**
+     * 更新用户类型为居民（userType=1）
+     */
+    private void updateCustomerToResident(Long customerId) {
+        if (customerId == null) return;
+        Customer customer = customerMapper.selectByPrimaryKey(customerId);
+        if (customer != null) {
+            // 只有非工作人员才更新为居民（工作人员保持userType=2）
+            if (customer.getUserType() == null || customer.getUserType() != 2) {
+                customer.setUserType(1);
+                customerMapper.updateByPrimaryKeySelective(customer);
+            }
+        }
     }
 }

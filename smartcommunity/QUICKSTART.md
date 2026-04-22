@@ -195,7 +195,58 @@ A: 执行 init_tables.sql 创建表结构。
 ### 测试用户账号
 需要手动注册或查看数据库中的customer表。
 
-## 9. 项目结构
+## 9. 周边服务模块（新增）
+
+### 功能特性
+- ✅ 基于位置的附近服务搜索
+- ✅ 按分类筛选（餐饮、医疗、教育等8大类）
+- ✅ 距离计算和智能排序
+- ✅ 关键词搜索
+- ✅ 服务详情展示
+- ✅ 推荐服务（按评分）
+
+### API接口
+
+#### 获取服务分类
+```
+GET http://localhost:8081/api/nearby/categories
+```
+
+#### 获取周边服务列表
+```
+GET http://localhost:8081/api/nearby/services?longitude=116.482345&latitude=39.912345&radius=5000
+```
+
+#### 获取服务详情
+```
+GET http://localhost:8081/api/nearby/services/1?longitude=116.482345&latitude=39.912345
+```
+
+#### 搜索服务
+```
+GET http://localhost:8081/api/nearby/search?keyword=炸酱面&longitude=116.482345&latitude=39.912345
+```
+
+#### 获取推荐服务
+```
+GET http://localhost:8081/api/nearby/recommend?longitude=116.482345&latitude=39.912345&limit=10
+```
+
+#### 获取服务统计
+```
+GET http://localhost:8081/api/nearby/statistics?longitude=116.482345&latitude=39.912345&radius=5000
+```
+
+### 测试数据
+```bash
+# 执行测试数据脚本
+source d:/软金7班/graduate/code/smartcommunity/smartcommunity_admin/src/main/resources/sql/nearby_service_data.sql;
+```
+
+### 文档
+详细API文档请查看：`smartcommunity_admin/src/main/resources/doc/NearbyService_API.md`
+
+## 10. 项目结构
 ```
 smartcommunity/
 ├── smartcommunity_admin/         # 管理员端后端（端口8081）

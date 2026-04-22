@@ -12,21 +12,14 @@
         <result property="gender" column="gender"/>
         <result property="age" column="age"/>
         <result property="phone" column="phone"/>
-        <result property="email" column="email"/>
-        <result property="role" column="role"/>
         <result property="status" column="status"/>
-        <result property="address" column="address"/>
-        <result property="payStatus" column="pay_status"/>
-        <result property="houseInfo" column="house_info"/>
-        <result property="houseProperty" column="house_property"/>
-        <result property="avatar" column="avatar"/>
         <result property="createTime" column="create_time"/>
         <result property="updateTime" column="update_time"/>
+        <result property="userType" column="userType"/>
     </resultMap>
 
     <sql id="Base_Column_List">
-        id, user_name, password, real_name, gender, age, phone, email,
-        role, status, address, pay_status, house_info, house_property, avatar, create_time, update_time
+        id, user_name, password, real_name, gender, age, phone, status, create_time, update_time, userType
     </sql>
 
     <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
@@ -44,10 +37,8 @@
     <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.example.smcom.pojo.Customer"
             useGeneratedKeys="true">
         insert into customer
-        (user_name, password, real_name, gender, age, phone, email,
-         role, status, address, pay_status, house_info, house_property, avatar, create_time, update_time)
-        values (#{userName}, #{password}, #{realName}, #{gender}, #{age}, #{phone}, #{email},
-                #{role}, #{status}, #{address}, #{payStatus}, #{houseInfo}, #{houseProperty}, #{avatar}, #{createTime}, #{updateTime})
+        (user_name, password, real_name, gender, age, phone, status, userType)
+        values (#{userName}, #{password}, #{realName}, #{gender}, #{age}, #{phone}, #{status}, #{userType})
     </insert>
 
     <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.example.smcom.pojo.Customer"
@@ -60,16 +51,8 @@
             <if test="gender != null">gender,</if>
             <if test="age != null">age,</if>
             <if test="phone != null">phone,</if>
-            <if test="email != null">email,</if>
-            <if test="role != null">role,</if>
             <if test="status != null">status,</if>
-            <if test="address != null">address,</if>
-            <if test="payStatus != null">pay_status,</if>
-            <if test="houseInfo != null">house_info,</if>
-            <if test="houseProperty != null">house_property,</if>
-            <if test="avatar != null">avatar,</if>
-            <if test="createTime != null">create_time,</if>
-            <if test="updateTime != null">update_time,</if>
+            <if test="userType != null">userType,</if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="userName != null">#{userName},</if>
@@ -78,16 +61,8 @@
             <if test="gender != null">#{gender},</if>
             <if test="age != null">#{age},</if>
             <if test="phone != null">#{phone},</if>
-            <if test="email != null">#{email},</if>
-            <if test="role != null">#{role},</if>
             <if test="status != null">#{status},</if>
-            <if test="address != null">#{address},</if>
-            <if test="payStatus != null">#{payStatus},</if>
-            <if test="houseInfo != null">#{houseInfo},</if>
-            <if test="houseProperty != null">#{houseProperty},</if>
-            <if test="avatar != null">#{avatar},</if>
-            <if test="createTime != null">#{createTime},</if>
-            <if test="updateTime != null">#{updateTime},</if>
+            <if test="userType != null">#{userType},</if>
         </trim>
     </insert>
 
@@ -100,15 +75,8 @@
             <if test="gender != null">gender = #{gender},</if>
             <if test="age != null">age = #{age},</if>
             <if test="phone != null">phone = #{phone},</if>
-            <if test="email != null">email = #{email},</if>
-            <if test="role != null">role = #{role},</if>
             <if test="status != null">status = #{status},</if>
-            <if test="address != null">address = #{address},</if>
-            <if test="payStatus != null">pay_status = #{payStatus},</if>
-            <if test="houseInfo != null">house_info = #{houseInfo},</if>
-            <if test="houseProperty != null">house_property = #{houseProperty},</if>
-            <if test="avatar != null">avatar = #{avatar},</if>
-            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="userType != null">userType = #{userType},</if>
             update_time = NOW()
         </set>
         where id = #{id}
@@ -122,16 +90,8 @@
             gender = #{gender},
             age = #{age},
             phone = #{phone},
-            email = #{email},
-            role = #{role},
             status = #{status},
-            address = #{address},
-            pay_status = #{payStatus},
-            house_info = #{houseInfo},
-            house_property = #{houseProperty},
-            avatar = #{avatar},
-            create_time = #{createTime},
-            update_time = #{updateTime}
+            userType = #{userType}
         where id = #{id}
     </update>
 
@@ -151,14 +111,6 @@
         WHERE phone = #{phone}
     </select>
 
-    <!-- 根据邮箱查询 -->
-    <select id="selectByEmail" resultMap="BaseResultMap">
-        SELECT
-        <include refid="Base_Column_List"/>
-        FROM customer
-        WHERE email = #{email}
-    </select>
-
     <!-- 查询所有用户 -->
     <select id="selectAll" resultMap="BaseResultMap">
         SELECT
@@ -175,7 +127,6 @@
         WHERE user_name LIKE CONCAT('%', #{keyword}, '%')
            OR real_name LIKE CONCAT('%', #{keyword}, '%')
            OR phone LIKE CONCAT('%', #{keyword}, '%')
-           OR email LIKE CONCAT('%', #{keyword}, '%')
         ORDER BY create_time DESC
     </select>
 </mapper>

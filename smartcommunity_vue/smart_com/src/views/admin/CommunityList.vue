@@ -29,7 +29,6 @@
             <th>社区编码</th>
             <th>详细地址</th>
             <th>物业公司</th>
-            <th>开发商</th>
             <th>楼栋数</th>
             <th>总户数</th>
             <th>联系电话</th>
@@ -39,10 +38,10 @@
         </thead>
         <tbody>
           <tr v-if="loading">
-            <td colspan="11" class="loading-text">加载中...</td>
+            <td colspan="10" class="loading-text">加载中...</td>
           </tr>
           <tr v-else-if="!tableData.length">
-            <td colspan="11" class="empty-text">暂无数据</td>
+            <td colspan="10" class="empty-text">暂无数据</td>
           </tr>
           <tr v-for="item in tableData" :key="item.id">
             <td>{{ item.id }}</td>
@@ -50,7 +49,6 @@
             <td>{{ item.code || '-' }}</td>
             <td>{{ item.address || '-' }}</td>
             <td>{{ item.propertyCompany || '-' }}</td>
-            <td>{{ item.developer || '-' }}</td>
             <td>{{ item.totalBuildings ?? '-' }}</td>
             <td>{{ item.totalHouseholds ?? '-' }}</td>
             <td>{{ item.contactPhone || '-' }}</td>
@@ -85,23 +83,27 @@
 
     <!-- 新增/编辑弹窗 -->
     <div v-if="showEdit" class="modal-overlay" @click="showEdit = false">
-      <div class="modal-content" @click.stop>
+      <div class="modal-content modal-wide" @click.stop>
         <div class="modal-header">
           <h3>{{ editForm.id ? '编辑社区' : '新增社区' }}</h3>
           <button class="close-btn" @click="showEdit = false">×</button>
         </div>
         <div class="modal-body">
+          <!-- 社区基本信息 -->
+          <div class="section-title">基本信息</div>
           <div class="form-group">
             <label>社区名称 <span class="required">*</span></label>
-            <input v-model="editForm.name" type="text" placeholder="请输入社区名称" />
+            <input v-model="editForm.name" type="text" placeholder="请输入社区名称，如：汤臣一品" />
           </div>
-          <div class="form-group">
-            <label>社区编码 <span class="required">*</span></label>
-            <input v-model="editForm.code" type="text" placeholder="请输入社区编码" />
-          </div>
-          <div class="form-group">
-            <label>详细地址</label>
-            <input v-model="editForm.address" type="text" placeholder="请输入详细地址" />
+          <div class="form-row">
+            <div class="form-group">
+              <label>社区编码 <span class="required">*</span></label>
+              <input v-model="editForm.code" type="text" placeholder="如：TCP" />
+            </div>
+            <div class="form-group">
+              <label>详细地址</label>
+              <input v-model="editForm.address" type="text" placeholder="请输入详细地址" />
+            </div>
           </div>
           <div class="form-row">
             <div class="form-group">
@@ -109,24 +111,103 @@
               <input v-model="editForm.propertyCompany" type="text" placeholder="物业公司" />
             </div>
             <div class="form-group">
-              <label>开发商</label>
-              <input v-model="editForm.developer" type="text" placeholder="开发商" />
-            </div>
-          </div>
-          <div class="form-row">
-            <div class="form-group">
-              <label>楼栋数</label>
-              <input v-model.number="editForm.totalBuildings" type="number" placeholder="楼栋数" />
-            </div>
-            <div class="form-group">
-              <label>总户数</label>
-              <input v-model.number="editForm.totalHouseholds" type="number" placeholder="总户数" />
-            </div>
-          </div>
-          <div class="form-row">
-            <div class="form-group">
               <label>联系电话</label>
               <input v-model="editForm.contactPhone" type="text" placeholder="联系电话" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>社区描述</label>
+            <textarea v-model="editForm.description" rows="2" placeholder="请输入社区描述"></textarea>
+          </div>
+
+          <!-- 楼栋信息（仅新增时显示） -->
+          <template v-if="!editForm.id">
+            <div class="section-title">
+              楼栋信息
+              <span class="section-hint">（选填，可后续在楼栋管理中添加）</span>
+            </div>
+            
+            <div class="building-list">
+              <div v-for="(building, index) in editForm.buildings" :key="index" class="building-item">
+                <div class="building-header">
+                  <span>楼栋 #{{ index + 1 }}</span>
+                  <button class="btn-remove-building" @click="removeBuilding(index)">删除</button>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>楼栋编号</label>
+                    <input v-model="building.buildingNo" type="text" placeholder="如：E-001（东区1号楼）" />
+                  </div>
+                  <div class="form-group">
+                    <label>楼栋名称</label>
+                    <input v-model="building.buildingName" type="text" placeholder="如：东区1号楼" />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>楼层数</label>
+                    <input v-model.number="building.totalFloors" type="number" placeholder="如：28" />
+                  </div>
+                  <div class="form-group">
+                    <label>单元数</label>
+                    <input v-model.number="building.totalUnits" type="number" placeholder="如：3" />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>每层户数</label>
+                    <input v-model.number="building.householdsPerFloor" type="number" placeholder="如：2" />
+                  </div>
+                  <div class="form-group">
+                    <label>楼栋总户数（自动计算）</label>
+                    <input :value="calcHouseholds(building)" type="text" readonly class="calculated" />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>楼栋类型</label>
+                    <select v-model="building.buildingType">
+                      <option :value="1">住宅</option>
+                      <option :value="2">商业</option>
+                      <option :value="3">综合</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>建造年份</label>
+                    <input v-model.number="building.buildYear" type="number" placeholder="如：2020" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button class="btn-add-building" @click="addBuilding">
+              + 添加楼栋
+            </button>
+
+            <!-- 统计信息 -->
+            <div v-if="editForm.buildings.length > 0" class="building-summary">
+              <div class="summary-item">
+                <span class="label">楼栋数量：</span>
+                <span class="value">{{ editForm.buildings.length }}</span>
+              </div>
+              <div class="summary-item">
+                <span class="label">总户数：</span>
+                <span class="value">{{ totalHouseholds }}</span>
+              </div>
+            </div>
+          </template>
+
+          <!-- 编辑时的统计信息 -->
+          <template v-else>
+            <div class="form-row">
+              <div class="form-group">
+                <label>楼栋数</label>
+                <input v-model.number="editForm.totalBuildings" type="number" placeholder="楼栋数" />
+              </div>
+              <div class="form-group">
+                <label>总户数</label>
+                <input v-model.number="editForm.totalHouseholds" type="number" placeholder="总户数" />
+              </div>
             </div>
             <div class="form-group">
               <label>状态</label>
@@ -135,11 +216,8 @@
                 <option :value="0">禁用</option>
               </select>
             </div>
-          </div>
-          <div class="form-group">
-            <label>社区描述</label>
-            <textarea v-model="editForm.description" rows="3" placeholder="请输入社区描述"></textarea>
-          </div>
+          </template>
+
           <div class="form-actions">
             <button class="btn-cancel" @click="showEdit = false">取消</button>
             <button class="btn-save" @click="saveItem">保存</button>
@@ -172,8 +250,7 @@ const filteredData = computed(() => {
       (item.name || '').toLowerCase().includes(keyword) ||
       (item.code || '').toLowerCase().includes(keyword) ||
       (item.address || '').toLowerCase().includes(keyword) ||
-      (item.propertyCompany || '').toLowerCase().includes(keyword) ||
-      (item.developer || '').toLowerCase().includes(keyword)
+      (item.propertyCompany || '').toLowerCase().includes(keyword)
     )
   }
   if (searchStatus.value !== '') {
@@ -191,6 +268,7 @@ const tableData = computed(() => {
   const end = start + pageSize.value
   return filteredData.value.slice(start, end)
 })
+
 const editForm = reactive({
   id: null,
   name: '',
@@ -202,8 +280,40 @@ const editForm = reactive({
   totalHouseholds: null,
   contactPhone: '',
   description: '',
-  status: 1
+  status: 1,
+  buildings: []
 })
+
+// 计算楼栋总户数
+function calcHouseholds(building) {
+  const floors = building.totalFloors || 0
+  const units = building.totalUnits || 0
+  const hpf = building.householdsPerFloor || 0
+  return floors * units * hpf
+}
+
+// 计算所有楼栋的总户数
+const totalHouseholds = computed(() => {
+  return editForm.buildings.reduce((sum, b) => sum + calcHouseholds(b), 0)
+})
+
+// 添加楼栋
+function addBuilding() {
+  editForm.buildings.push({
+    buildingNo: '',
+    buildingName: '',
+    buildingType: 1,
+    totalFloors: null,
+    totalUnits: null,
+    householdsPerFloor: null,
+    buildYear: new Date().getFullYear()
+  })
+}
+
+// 删除楼栋
+function removeBuilding(index) {
+  editForm.buildings.splice(index, 1)
+}
 
 onMounted(() => {
   loadData()
@@ -249,7 +359,8 @@ function addItem() {
     totalHouseholds: null,
     contactPhone: '',
     description: '',
-    status: 1
+    status: 1,
+    buildings: []
   })
   showEdit.value = true
 }
@@ -266,7 +377,8 @@ function editItem(item) {
     totalHouseholds: item.totalHouseholds ?? null,
     contactPhone: item.contactPhone || '',
     description: item.description || '',
-    status: item.status ?? 1
+    status: item.status ?? 1,
+    buildings: []
   })
   showEdit.value = true
 }
@@ -277,9 +389,20 @@ async function saveItem() {
     return
   }
   try {
-    const res = editForm.id
-      ? await api.put(`/community/${editForm.id}`, editForm)
-      : await api.post('/community', editForm)
+    let res
+    if (editForm.id) {
+      // 编辑模式
+      res = await api.put(`/community/${editForm.id}`, editForm)
+    } else {
+      // 新增模式
+      if (editForm.buildings && editForm.buildings.length > 0) {
+        // 包含楼栋信息
+        res = await api.post('/community/with-buildings', editForm)
+      } else {
+        // 仅社区信息
+        res = await api.post('/community', editForm)
+      }
+    }
     if (res.code === 200) {
       alert(editForm.id ? '更新成功' : '新增成功')
       showEdit.value = false
@@ -532,6 +655,10 @@ async function deleteItem(item) {
   overflow: auto;
 }
 
+.modal-wide {
+  width: 700px;
+}
+
 .modal-header {
   display: flex;
   justify-content: space-between;
@@ -555,6 +682,21 @@ async function deleteItem(item) {
 
 .modal-body {
   padding: 20px;
+}
+
+.section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #eee;
+}
+
+.section-hint {
+  font-weight: normal;
+  color: #999;
+  font-size: 12px;
 }
 
 .form-group {
@@ -582,10 +724,88 @@ async function deleteItem(item) {
   font-size: 14px;
 }
 
+.form-group input.calculated {
+  background: #f5f5f5;
+  color: #666;
+}
+
 .form-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
+}
+
+/* 楼栋列表样式 */
+.building-list {
+  margin-bottom: 16px;
+}
+
+.building-item {
+  background: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.building-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  font-weight: 600;
+  color: #333;
+}
+
+.btn-remove-building {
+  background: #ff4757;
+  color: #fff;
+  border: none;
+  padding: 4px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.btn-add-building {
+  width: 100%;
+  padding: 12px;
+  background: #fff;
+  border: 2px dashed #ddd;
+  border-radius: 8px;
+  color: #666;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.2s;
+}
+
+.btn-add-building:hover {
+  border-color: #667eea;
+  color: #667eea;
+}
+
+.building-summary {
+  display: flex;
+  gap: 24px;
+  padding: 12px 16px;
+  background: #e8f4fd;
+  border-radius: 8px;
+  margin-top: 16px;
+}
+
+.summary-item {
+  display: flex;
+  align-items: center;
+}
+
+.summary-item .label {
+  color: #666;
+}
+
+.summary-item .value {
+  font-weight: 600;
+  color: #667eea;
+  font-size: 16px;
 }
 
 .form-actions {

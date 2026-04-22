@@ -52,7 +52,7 @@ public class CustomerServiceImpl implements CustomerService {
         }
 
         // 4. 生成Token
-        String token = jwtUtil.generateToken(customer.getId(), customer.getUserName(), customer.getRole());
+        String token = jwtUtil.generateToken(customer.getId(), customer.getUserName(), "customer");
 
         // 5. 构建响应
         LoginResponse.UserInfo userInfo = LoginResponse.UserInfo.builder()
@@ -60,9 +60,7 @@ public class CustomerServiceImpl implements CustomerService {
                 .username(customer.getUserName())
                 .realName(customer.getRealName())
                 .phone(customer.getPhone())
-                .email(customer.getEmail())
-                .role(customer.getRole())
-                .userType("customer")
+                .userType(customer.getUserType() != null ? customer.getUserType().toString() : "0")
                 .build();
 
         return LoginResponse.builder()
@@ -82,10 +80,11 @@ public class CustomerServiceImpl implements CustomerService {
 
         // 2. 创建用户
         Customer customer = new Customer();
-        BeanUtils.copyProperties(request, customer);
+        customer.setUserName(request.getUserName());
+        customer.setRealName(request.getRealName());
         customer.setPassword(passwordEncoder.encode(request.getPassword()));
         customer.setStatus(1);
-        customer.setRole("user");  // 设置默认角色为普通用户
+        customer.setUserType(0);  // 注册默认为游客(0)
         customer.setCreateTime(new Date());
 
         customerMapper.insertSelective(customer);
@@ -96,9 +95,7 @@ public class CustomerServiceImpl implements CustomerService {
                 .userName(customer.getUserName())
                 .realName(customer.getRealName())
                 .phone(customer.getPhone())
-                .email(customer.getEmail())
-                .role(customer.getRole())
-                .userType("customer")
+                .userType(customer.getUserType() != null ? customer.getUserType().toString() : "0")
                 .build();
     }
 

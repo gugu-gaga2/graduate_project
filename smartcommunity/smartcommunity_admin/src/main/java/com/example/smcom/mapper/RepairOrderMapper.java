@@ -15,4 +15,9 @@ public interface RepairOrderMapper {
     List<RepairOrder> selectAll();
     int countByStatus(Integer status);
     int updateStatus(@Param("id") Long id, @Param("status") Integer status);
+
+    /**
+     * 根据指派人ID查询（物业人员查看自己被指派的任务）
+     */
+    List<RepairOrder> selectByAssigneeId(@Param("assigneeId") Long assigneeId);
 }

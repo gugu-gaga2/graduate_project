@@ -40,16 +40,6 @@ public class Admin {
     private String email;
 
     /**
-     * 角色（super_admin=超级管理员/admin=普通管理员）
-     */
-    private String role;
-
-    /**
-     * 状态（0=禁用，1=启用）
-     */
-    private Integer status;
-
-    /**
      * 创建时间
      */
     private Date createTime;

@@ -67,12 +67,6 @@ const router = createRouter({
           meta: { title: '楼栋管理' }
         },
         {
-          path: 'unit',
-          name: 'UnitList',
-          component: () => import('@/views/admin/UnitList.vue'),
-          meta: { title: '单元管理' }
-        },
-        {
           path: 'house',
           name: 'HouseList',
           component: () => import('@/views/admin/HouseList.vue'),
@@ -103,6 +97,12 @@ const router = createRouter({
           meta: { title: '商户管理' }
         },
         {
+          path: 'nearby/dashboard',
+          name: 'NearbyServiceDashboard',
+          component: () => import('@/views/admin/NearbyServiceDashboard.vue'),
+          meta: { title: '周边服务' }
+        },
+        {
           path: 'survey',
           name: 'SurveyList',
           component: () => import('@/views/admin/SurveyList.vue'),
@@ -119,6 +119,18 @@ const router = createRouter({
           name: 'AdminProfile',
           component: () => import('@/views/admin/Profile.vue'),
           meta: { title: '个人信息' }
+        },
+        {
+          path: 'property/role',
+          name: 'RoleList',
+          component: () => import('@/views/admin/RoleList.vue'),
+          meta: { title: '职位管理' }
+        },
+        {
+          path: 'property/worker',
+          name: 'WorkerInfoList',
+          component: () => import('@/views/admin/WorkerInfoList.vue'),
+          meta: { title: '物业人员' }
         }
       ]
     },
@@ -165,9 +177,41 @@ const router = createRouter({
           meta: { title: '房产服务' }
         },
         {
+          path: 'nearby',
+          name: 'UserNearby',
+          component: () => import('@/views/user/NearbyService.vue'),
+          meta: { title: '周边服务' }
+        },
+        {
+          path: 'job',
+          name: 'UserJob',
+          component: () => import('@/views/user/JobApplication.vue'),
+          meta: { title: '职位申请' }
+        },
+        {
           path: 'profile',
           name: 'UserProfile',
           component: () => import('@/views/user/Profile.vue'),
+          meta: { title: '个人中心' }
+        }
+      ]
+    },
+    // 物业工作人员路由
+    {
+      path: '/worker',
+      component: () => import('@/layouts/WorkerLayout.vue'),
+      meta: { requiresAuth: true, requiresWorker: true },
+      children: [
+        {
+          path: '',
+          name: 'WorkerHome',
+          component: () => import('@/views/worker/WorkerTasks.vue'),
+          meta: { title: '工作任务' }
+        },
+        {
+          path: 'profile',
+          name: 'WorkerProfile',
+          component: () => import('@/views/worker/WorkerProfile.vue'),
           meta: { title: '个人中心' }
         }
       ]
@@ -185,6 +229,7 @@ router.beforeEach((to, from, next) => {
   const userStore = useUserStore()
   const isLoggedIn = userStore.isLoggedIn()
   const isAdmin = userStore.isAdmin()
+  const isWorker = userStore.isWorker()
 
   // 需要登录但未登录，跳转到登录页
   if (to.meta.requiresAuth && !isLoggedIn) {
@@ -194,9 +239,13 @@ router.beforeEach((to, from, next) => {
   else if (to.meta.requiresAdmin && !isAdmin) {
     next('/user')
   }
+  // 需要工作人员权限但不是工作人员
+  else if (to.meta.requiresWorker && !isWorker) {
+    next('/user')
+  }
   // 已登录但访问登录/注册页，根据类型跳转
   else if (to.meta.guest && isLoggedIn) {
-    next(isAdmin ? '/admin' : '/user')
+    next(isAdmin ? '/admin' : (isWorker ? '/worker' : '/user'))
   }
   else {
     next()

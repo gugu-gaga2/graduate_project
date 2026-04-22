@@ -134,4 +134,52 @@ public class RepairOrderController {
         stats.put("cancelled", repairOrderService.countByStatus(4));
         return Result.success(stats);
     }
+
+    /**
+     * 获取物业人员被指派的工作列表（工作人员端）
+     * @param token 登录Token
+     */
+    @GetMapping("/worker/tasks")
+    public Result<List<RepairOrder>> getWorkerTasks(
+            @RequestHeader(value = "Authorization", required = false) String token) {
+        if (token != null && token.startsWith("Bearer ")) {
+            token = token.substring(7);
+        }
+        if (token == null || !jwtUtil.validateToken(token)) {
+            throw new BusinessException(401, "请先登录");
+        }
+        Long customerId = jwtUtil.getUserIdFromToken(token);
+        List<RepairOrder> tasks = repairOrderService.getByAssigneeId(customerId);
+        return Result.success(tasks);
+    }
+
+    /**
+     * 物业人员完成任务
+     * @param id 工单ID
+     * @param repairResult 维修结果
+     * @param token 登录Token
+     */
+    @PutMapping("/worker/complete/{id}")
+    public Result<String> workerComplete(
+            @PathVariable Long id,
+            @RequestParam String repairResult,
+            @RequestHeader(value = "Authorization", required = false) String token) {
+        if (token != null && token.startsWith("Bearer ")) {
+            token = token.substring(7);
+        }
+        if (token == null || !jwtUtil.validateToken(token)) {
+            throw new BusinessException(401, "请先登录");
+        }
+        // 验证是否是当前工单的指派人
+        RepairOrder order = repairOrderService.getById(id);
+        if (order == null) {
+            return Result.error("工单不存在");
+        }
+        Long customerId = jwtUtil.getUserIdFromToken(token);
+        if (!customerId.equals(order.getAssigneeId())) {
+            return Result.error("您不是该工单的指派人员");
+        }
+        repairOrderService.completeOrder(id, repairResult);
+        return Result.success("已完成维修");
+    }
 }

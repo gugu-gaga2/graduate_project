@@ -45,23 +45,16 @@ public class AdminServiceImpl implements AdminService {
             throw new BusinessException(400, "用户名或密码错误");
         }
 
-        // 3. 校验状态
-        if (admin.getStatus() == null || admin.getStatus() != 1) {
-            throw new BusinessException(400, "账号已被禁用");
-        }
+        // 3. 生成Token
+        String token = jwtUtil.generateToken(admin.getId(), admin.getUserName(), "admin");
 
-        // 4. 生成Token
-        String token = jwtUtil.generateToken(admin.getId(), admin.getUserName(), admin.getRole());
-
-        // 5. 构建响应
+        // 4. 构建响应
         LoginResponse.UserInfo userInfo = LoginResponse.UserInfo.builder()
                 .id(admin.getId())
                 .username(admin.getUserName())
                 .realName(admin.getRealName())
                 .phone(admin.getPhone())
-                .email(admin.getEmail())
-                .role(admin.getRole())
-                .userType("admin")
+                .userType("admin")  // 管理员
                 .build();
 
         return LoginResponse.builder()
@@ -81,10 +74,9 @@ public class AdminServiceImpl implements AdminService {
 
         // 2. 创建管理员
         Admin admin = new Admin();
-        BeanUtils.copyProperties(request, admin);
+        admin.setUserName(request.getUserName());
+        admin.setRealName(request.getRealName());
         admin.setPassword(passwordEncoder.encode(request.getPassword()));
-        admin.setStatus(1);
-        admin.setRole("admin");  // 设置默认角色
         admin.setCreateTime(new Date());
 
         adminMapper.insertSelective(admin);
@@ -95,8 +87,6 @@ public class AdminServiceImpl implements AdminService {
                 .userName(admin.getUserName())
                 .realName(admin.getRealName())
                 .phone(admin.getPhone())
-                .email(admin.getEmail())
-                .role(admin.getRole())
                 .userType("admin")
                 .build();
     }

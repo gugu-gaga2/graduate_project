@@ -18,7 +18,6 @@
     <packaging>pom</packaging>
     <modules>
         <module>smartcommunity_admin</module>
-        <module>smartcommunity_user</module>
     </modules>
 
     <properties>

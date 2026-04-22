@@ -35,6 +35,7 @@
             <th>楼栋类型</th>
             <th>楼层数</th>
             <th>单元数</th>
+            <th>每层户数</th>
             <th>总户数</th>
             <th>建造年份</th>
             <th>状态</th>
@@ -43,10 +44,10 @@
         </thead>
         <tbody>
           <tr v-if="loading">
-            <td colspan="11" class="loading-text">加载中...</td>
+            <td colspan="12" class="loading-text">加载中...</td>
           </tr>
           <tr v-else-if="!tableData.length">
-            <td colspan="11" class="empty-text">暂无数据</td>
+            <td colspan="12" class="empty-text">暂无数据</td>
           </tr>
           <tr v-for="item in tableData" :key="item.id">
             <td>{{ item.id }}</td>
@@ -56,6 +57,7 @@
             <td>{{ getBuildingTypeName(item.buildingType) }}</td>
             <td>{{ item.totalFloors ?? '-' }}</td>
             <td>{{ item.totalUnits ?? '-' }}</td>
+            <td>{{ item.householdsPerFloor ?? '-' }}</td>
             <td>{{ item.totalHouseholds ?? '-' }}</td>
             <td>{{ item.buildYear || '-' }}</td>
             <td>
@@ -65,6 +67,7 @@
             </td>
             <td class="action-cell">
               <button class="btn-link" @click="editItem(item)">编辑</button>
+              <button class="btn-link generate" @click="generateHouses(item)">生成房屋</button>
               <button class="btn-link danger" @click="deleteItem(item)">删除</button>
             </td>
           </tr>
@@ -135,9 +138,15 @@
           </div>
           <div class="form-row">
             <div class="form-group">
-              <label>总户数</label>
-              <input v-model.number="editForm.totalHouseholds" type="number" placeholder="总户数" />
+              <label>每层户数</label>
+              <input v-model.number="editForm.householdsPerFloor" type="number" placeholder="每层户数" />
             </div>
+            <div class="form-group">
+              <label>总户数（自动计算）</label>
+              <input type="text" :value="calculatedHouseholds" readonly class="readonly-input" />
+            </div>
+          </div>
+          <div class="form-row">
             <div class="form-group">
               <label>状态</label>
               <select v-model="editForm.status">
@@ -178,9 +187,21 @@ const editForm = reactive({
   buildingType: 1,
   totalFloors: null,
   totalUnits: null,
+  householdsPerFloor: null,
   totalHouseholds: null,
   buildYear: null,
   status: 1
+})
+
+// 自动计算总户数
+const calculatedHouseholds = computed(() => {
+  const floors = editForm.totalFloors
+  const units = editForm.totalUnits
+  const perFloor = editForm.householdsPerFloor
+  if (floors && units && perFloor) {
+    return floors * units * perFloor
+  }
+  return '-'
 })
 
 // 前端过滤
@@ -283,6 +304,7 @@ function addItem() {
     buildingType: 1,
     totalFloors: null,
     totalUnits: null,
+    householdsPerFloor: null,
     totalHouseholds: null,
     buildYear: null,
     status: 1
@@ -299,6 +321,7 @@ function editItem(item) {
     buildingType: item.buildingType ?? 1,
     totalFloors: item.totalFloors ?? null,
     totalUnits: item.totalUnits ?? null,
+    householdsPerFloor: item.householdsPerFloor ?? null,
     totalHouseholds: item.totalHouseholds ?? null,
     buildYear: item.buildYear ?? null,
     status: item.status ?? 1
@@ -336,6 +359,25 @@ async function deleteItem(item) {
       loadData()
     } else {
       alert(res.message || '删除失败')
+    }
+  } catch (error) {
+    alert('网络错误')
+  }
+}
+
+async function generateHouses(item) {
+  if (!item.totalFloors || !item.totalUnits || !item.householdsPerFloor) {
+    alert('该楼栋的楼层数、单元数、每层户数信息不完整，无法生成房屋')
+    return
+  }
+  if (!confirm(`确定要根据楼栋信息生成房屋吗？\n楼层数：${item.totalFloors}\n单元数：${item.totalUnits}\n每层户数：${item.householdsPerFloor}\n预计生成：${item.totalFloors * item.totalUnits * item.householdsPerFloor} 套房屋`)) return
+  try {
+    const res = await api.post(`/building/${item.id}/generate-houses`)
+    if (res.code === 200) {
+      alert(res.message || '生成成功')
+      loadData()
+    } else {
+      alert(res.message || '生成失败')
     }
   } catch (error) {
     alert('网络错误')
@@ -481,6 +523,10 @@ async function deleteItem(item) {
   color: #ff4757;
 }
 
+.btn-link.generate {
+  color: #28a745;
+}
+
 .pagination {
   display: flex;
   align-items: center;
@@ -617,5 +663,11 @@ async function deleteItem(item) {
   border: none;
   border-radius: 6px;
   cursor: pointer;
+}
+
+.readonly-input {
+  background: #f5f5f5 !important;
+  color: #999 !important;
+  cursor: not-allowed;
 }
 </style>

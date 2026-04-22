@@ -6,55 +6,75 @@
     <div class="house-section">
       <h3>可租买房屋</h3>
 
-      <div class="house-grid" v-if="!loading">
-        <div v-for="item in houseList" :key="item.id" class="house-card">
-          <div class="card-header">
-            <span class="house-no">{{ item.houseNo }}</span>
-            <span class="house-type" :class="getPropertyTypeClass(item.propertyType)">
-              {{ getPropertyTypeText(item.propertyType) }}
-            </span>
-          </div>
-          <div class="card-body">
-            <div class="info-row">
-              <span class="label">户型：</span>
-              <span>{{ item.houseType || '-' }}</span>
-            </div>
-            <div class="info-row">
-              <span class="label">面积：</span>
-              <span>{{ item.areaSize || '-' }}㎡</span>
-            </div>
-            <div class="info-row">
-              <span class="label">楼层：</span>
-              <span>{{ item.floor }}层</span>
-            </div>
-            <div class="info-row">
-              <span class="label">朝向：</span>
-              <span>{{ item.orientation || '-' }}</span>
-            </div>
-            <div class="info-row">
-              <span class="label">装修：</span>
-              <span>{{ getDecorationText(item.decoration) }}</span>
-            </div>
-            <div class="price-row">
-              <div v-if="item.rentPrice" class="price-item rent">
-                <span class="price-label">月租</span>
-                <span class="price-value">¥{{ item.rentPrice }}</span>
-              </div>
-              <div v-if="item.salePrice" class="price-item buy">
-                <span class="price-label">售价</span>
-                <span class="price-value">¥{{ item.salePrice }}</span>
-              </div>
-            </div>
-          </div>
-          <div class="card-footer">
-            <button v-if="item.rentPrice" class="btn-rent" @click="applyHouse(item, 'rent')">
-              租赁申请
-            </button>
-            <button v-if="item.salePrice" class="btn-buy" @click="applyHouse(item, 'buy')">
-              购买申请
-            </button>
-          </div>
-        </div>
+      <!-- 筛选表单 -->
+      <div class="filter-form">
+        <select v-model="filters.houseType" @change="loadHouseList">
+          <option value="">户型</option>
+          <option value="2室1厅">2室1厅</option>
+          <option value="3室1厅">3室1厅</option>
+          <option value="3室2厅">3室2厅</option>
+          <option value="4室2厅">4室2厅</option>
+        </select>
+        <select v-model="filters.orientation" @change="loadHouseList">
+          <option value="">朝向</option>
+          <option value="东">东</option>
+          <option value="南">南</option>
+          <option value="西">西</option>
+          <option value="北">北</option>
+          <option value="东南">东南</option>
+          <option value="西南">西南</option>
+          <option value="东北">东北</option>
+          <option value="西北">西北</option>
+        </select>
+        <select v-model="filters.decoration" @change="loadHouseList">
+          <option value="">装修</option>
+          <option value="1">毛坯</option>
+          <option value="2">简装</option>
+          <option value="3">精装</option>
+        </select>
+        <input v-model.number="filters.minArea" type="number" placeholder="最小面积(㎡)" @change="loadHouseList" />
+        <span>-</span>
+        <input v-model.number="filters.maxArea" type="number" placeholder="最大面积(㎡)" @change="loadHouseList" />
+        <button class="reset-btn" @click="resetFilters">重置</button>
+      </div>
+
+      <!-- 紧凑表格形式 -->
+      <div class="house-table-container" v-if="!loading && houseList.length">
+        <table class="house-table">
+          <thead>
+            <tr>
+              <th>编号</th>
+              <th>户型</th>
+              <th>面积</th>
+              <th>楼层</th>
+              <th>朝向</th>
+              <th>装修</th>
+              <th>月租</th>
+              <th>售价</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="item in houseList" :key="item.id">
+              <td class="house-no-cell">{{ item.houseNo }}</td>
+              <td>{{ item.houseType || '-' }}</td>
+              <td>{{ item.areaSize ? item.areaSize + '㎡' : '-' }}</td>
+              <td>{{ item.floor }}层</td>
+              <td>{{ item.orientation || '-' }}</td>
+              <td>{{ getDecorationText(item.decoration) }}</td>
+              <td class="price-cell">
+                <span class="rent-price">{{ item.rentPrice ? '¥' + item.rentPrice : '面议' }}</span>
+              </td>
+              <td class="price-cell">
+                <span class="sale-price">{{ item.salePrice ? '¥' + item.salePrice : '面议' }}</span>
+              </td>
+              <td class="action-cell">
+                <button class="btn-mini rent" @click="applyHouse(item, 'rent')">租</button>
+                <button class="btn-mini buy" @click="applyHouse(item, 'buy')">买</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
 
       <div v-if="loading" class="loading-text">加载中...</div>
@@ -116,11 +136,11 @@
             <p><strong>面积：</strong>{{ selectedHouse?.areaSize || '-' }}㎡</p>
             <p><strong>楼层：</strong>{{ selectedHouse?.floor }}层</p>
             <p><strong>朝向：</strong>{{ selectedHouse?.orientation || '-' }}</p>
-            <p v-if="applyForm.applyType === 'rent'">
-              <strong>月租金：</strong>¥{{ selectedHouse?.rentPrice }}
+            <p>
+              <strong>月租金：</strong>¥{{ selectedHouse?.rentPrice || '面议' }}
             </p>
-            <p v-else>
-              <strong>售价：</strong>¥{{ selectedHouse?.salePrice }}
+            <p>
+              <strong>售价：</strong>¥{{ selectedHouse?.salePrice || '面议' }}
             </p>
           </div>
 
@@ -174,6 +194,14 @@ const loadingHistory = ref(false)
 const houseList = ref([])
 const myApplications = ref([])
 
+const filters = ref({
+  houseType: '',
+  orientation: '',
+  decoration: '',
+  minArea: null,
+  maxArea: null
+})
+
 const showApply = ref(false)
 const selectedHouse = ref(null)
 const submitting = ref(false)
@@ -189,8 +217,10 @@ const applyForm = reactive({
 const calculateAmount = computed(() => {
   if (!selectedHouse.value) return 0
   if (applyForm.applyType === 'rent') {
+    // 租赁：月租金 * 月数
     return (selectedHouse.value.rentPrice || 0) * applyForm.months
   } else {
+    // 购买：售价
     return selectedHouse.value.salePrice || 0
   }
 })
@@ -203,15 +233,33 @@ onMounted(() => {
 async function loadHouseList() {
   loading.value = true
   try {
-    const res = await api.get('/house/available')
+    const params = {}
+    if (filters.value.houseType) params.houseType = filters.value.houseType
+    if (filters.value.orientation) params.orientation = filters.value.orientation
+    if (filters.value.decoration) params.decoration = filters.value.decoration
+    if (filters.value.minArea) params.minArea = filters.value.minArea
+    if (filters.value.maxArea) params.maxArea = filters.value.maxArea
+
+    const res = await api.get('/house/available', { params })
     if (res.code === 200) {
-      houseList.value = res.data || []
+      houseList.value = res.data?.list || res.data || []
     }
   } catch (error) {
     console.error('加载房屋列表失败', error)
   } finally {
     loading.value = false
   }
+}
+
+function resetFilters() {
+  filters.value = {
+    houseType: '',
+    orientation: '',
+    decoration: '',
+    minArea: null,
+    maxArea: null
+  }
+  loadHouseList()
 }
 
 async function loadMyApplications() {
@@ -244,10 +292,11 @@ async function submitApplication() {
   }
   submitting.value = true
   try {
+    const isRent = applyForm.applyType === 'rent'
     const data = {
       houseId: applyForm.houseId,
-      dealType: applyForm.applyType === 'rent' ? 1 : 2,
-      months: applyForm.applyType === 'rent' ? applyForm.months : null,
+      dealType: isRent ? 1 : 2,
+      months: isRent ? applyForm.months : null,
       amount: calculateAmount.value,
       customerPhone: applyForm.phone,
       remark: applyForm.remark
@@ -320,116 +369,118 @@ function formatDate(dateStr) {
 .house-section h3 {
   font-size: 16px;
   color: #333;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
 
-.house-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 20px;
-}
-
-.house-card {
-  background: #f8f9fc;
-  border-radius: 12px;
-  overflow: hidden;
-  transition: transform 0.2s;
-}
-
-.house-card:hover {
-  transform: translateY(-4px);
-}
-
-.card-header {
-  background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
-  padding: 12px 16px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.house-no {
-  color: #fff;
-  font-weight: 600;
-  font-size: 16px;
-}
-
-.house-type {
-  background: rgba(255, 255, 255, 0.2);
-  color: #fff;
-  padding: 4px 10px;
-  border-radius: 12px;
-  font-size: 12px;
-}
-
-.house-type.shop {
-  background: rgba(255, 193, 7, 0.9);
-  color: #333;
-}
-
-.house-type.office {
-  background: rgba(102, 126, 234, 0.9);
-}
-
-.card-body {
-  padding: 16px;
-}
-
-.info-row {
-  display: flex;
-  margin-bottom: 8px;
-  font-size: 14px;
-}
-
-.info-row .label {
-  color: #666;
-  width: 50px;
-}
-
-.price-row {
-  display: flex;
-  gap: 20px;
-  margin-top: 12px;
-}
-
-.price-item {
-  display: flex;
-  flex-direction: column;
-}
-
-.price-label {
-  font-size: 12px;
-  color: #999;
-}
-
-.price-value {
-  font-size: 18px;
-  font-weight: 600;
-  color: #ff4757;
-}
-
-.card-footer {
-  padding: 12px 16px;
+/* 筛选表单样式 */
+.filter-form {
   display: flex;
   gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 16px;
+  padding: 12px;
+  background: #f8f9fc;
+  border-radius: 8px;
 }
 
-.btn-rent,
-.btn-buy {
-  flex: 1;
-  padding: 10px;
+.filter-form select,
+.filter-form input {
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 13px;
+  outline: none;
+}
+
+.filter-form input[type="number"] {
+  width: 100px;
+}
+
+.filter-form span {
+  color: #666;
+}
+
+.reset-btn {
+  padding: 8px 16px;
+  background: #6c757d;
+  color: #fff;
   border: none;
   border-radius: 6px;
   cursor: pointer;
-  font-size: 14px;
+  font-size: 13px;
 }
 
-.btn-rent {
+.reset-btn:hover {
+  background: #5a6268;
+}
+
+/* 紧凑表格样式 */
+.house-table-container {
+  overflow-x: auto;
+}
+
+.house-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.house-table th,
+.house-table td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid #f0f0f0;
+  white-space: nowrap;
+}
+
+.house-table th {
+  font-weight: 500;
+  color: #666;
+  background: #fafafa;
+}
+
+.house-table tr:hover {
+  background: #f8f9fc;
+}
+
+.house-no-cell {
+  font-weight: 600;
+  color: #28a745;
+}
+
+.price-cell {
+  color: #ff4757;
+  font-weight: 500;
+}
+
+.rent-price {
+  color: #667eea;
+}
+
+.sale-price {
+  color: #ff4757;
+}
+
+.action-cell {
+  display: flex;
+  gap: 6px;
+}
+
+.btn-mini {
+  padding: 4px 12px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.btn-mini.rent {
   background: #667eea;
   color: #fff;
 }
 
-.btn-buy {
+.btn-mini.buy {
   background: #28a745;
   color: #fff;
 }

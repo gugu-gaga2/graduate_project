@@ -34,7 +34,7 @@ public class AuthController {
 
     /**
      * 统一注册接口
-     * @param request 注册请求（userName, password, realName, phone, email, userType）
+     * @param request 注册请求（userName, password, realName, userType）
      * @return 注册响应（用户信息）
      */
     @PostMapping("/register")

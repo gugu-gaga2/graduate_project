@@ -2,7 +2,6 @@ package com.example.smcom.dto;
 
 import lombok.Data;
 
-import javax.validation.constraints.Email;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;
@@ -24,6 +23,6 @@ public class RegisterRequest {
     /**
      * 用户类型：admin-管理员，customer-普通用户
      */
-    @NotNull(message = "用户类型不能为空")
+    @NotBlank(message = "用户类型不能为空")
     private String userType;
 }

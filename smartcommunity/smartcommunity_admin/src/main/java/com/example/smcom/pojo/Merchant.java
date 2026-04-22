@@ -26,4 +26,8 @@ public class Merchant {
     private Integer status;
     private Date createTime;
     private Date updateTime;
+    
+    // 非数据库字段 - 用于距离计算和显示
+    private Double distance;  // 距离（米）
+    private String distanceText;  // 距离文本（如"500米"）
 }

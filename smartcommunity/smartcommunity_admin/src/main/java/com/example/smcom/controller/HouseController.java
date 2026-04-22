@@ -8,6 +8,7 @@ import com.github.pagehelper.PageInfo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -38,12 +39,31 @@ public class HouseController {
             @RequestParam(defaultValue = "10") Integer pageSize,
             @RequestParam(required = false) Long communityId,
             @RequestParam(required = false) Long buildingId,
-            @RequestParam(required = false) Long unitId,
-            @RequestParam(required = false) Long ownerId) {
+            @RequestParam(required = false) Long ownerId,
+            // 筛选参数
+            @RequestParam(required = false) String houseType,
+            @RequestParam(required = false) String orientation,
+            @RequestParam(required = false) Integer decoration,
+            @RequestParam(required = false) BigDecimal minArea,
+            @RequestParam(required = false) BigDecimal maxArea,
+            @RequestParam(required = false) Integer propertyType) {
         PageHelper.startPage(pageNum, pageSize);
         List<House> houses;
-        if (unitId != null) {
-            houses = houseService.getByUnitId(unitId);
+
+        // 如果有筛选条件，使用筛选查询
+        if (houseType != null || orientation != null || decoration != null
+                || minArea != null || maxArea != null || propertyType != null) {
+            House filter = new House();
+            filter.setBuildingId(buildingId);
+            filter.setCommunityId(communityId);
+            filter.setOwnerId(ownerId);
+            filter.setHouseType(houseType);
+            filter.setOrientation(orientation);
+            filter.setDecoration(decoration);
+            filter.setMinArea(minArea);
+            filter.setMaxArea(maxArea);
+            filter.setPropertyType(propertyType);
+            houses = houseService.getByFilters(filter);
         } else if (buildingId != null) {
             houses = houseService.getByBuildingId(buildingId);
         } else if (communityId != null) {
@@ -57,12 +77,24 @@ public class HouseController {
     }
 
     /**
-     * 获取可租买的房屋列表（用户端使用）
+     * 获取可租买的房屋列表（用户端使用）- 支持筛选
      */
     @GetMapping("/available")
-    public Result<List<House>> getAvailable() {
-        List<House> houses = houseService.getAvailable();
-        return Result.success(houses);
+    public Result<PageInfo<House>> getAvailable(
+            @RequestParam(required = false) String houseType,
+            @RequestParam(required = false) String orientation,
+            @RequestParam(required = false) Integer decoration,
+            @RequestParam(required = false) BigDecimal minArea,
+            @RequestParam(required = false) BigDecimal maxArea) {
+        House filter = new House();
+        filter.setStatus(0);
+        filter.setHouseType(houseType);
+        filter.setOrientation(orientation);
+        filter.setDecoration(decoration);
+        filter.setMinArea(minArea);
+        filter.setMaxArea(maxArea);
+        List<House> houses = houseService.getByFilters(filter);
+        return Result.success(new PageInfo<>(houses));
     }
 
     @PutMapping("/{id}")

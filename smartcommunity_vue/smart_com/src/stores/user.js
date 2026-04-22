@@ -42,6 +42,16 @@ export const useUserStore = defineStore('user', () => {
     return userInfo.value?.userType === 'admin'
   }
 
+  // 检查是否是物业工作人员
+  function isWorker() {
+    return userInfo.value?.userType === '2'
+  }
+
+  // 检查是否是居民
+  function isResident() {
+    return userInfo.value?.userType === '1'
+  }
+
   // 获取用户类型
   function getUserType() {
     return userInfo.value?.userType || ''
@@ -57,6 +67,8 @@ export const useUserStore = defineStore('user', () => {
     logout,
     isLoggedIn,
     isAdmin,
+    isWorker,
+    isResident,
     getUserType
   }
 })

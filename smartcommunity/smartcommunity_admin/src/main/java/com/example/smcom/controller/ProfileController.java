@@ -40,10 +40,6 @@ public class ProfileController {
         data.put("gender", customer.getGender());
         data.put("age", customer.getAge());
         data.put("phone", customer.getPhone());
-        data.put("email", customer.getEmail());
-        data.put("address", customer.getAddress());
-        data.put("avatar", customer.getAvatar());
-        data.put("houseInfo", customer.getHouseInfo());
         data.put("userType", "customer");
         return Result.success(data);
     }
@@ -62,9 +58,7 @@ public class ProfileController {
         existCustomer.setGender(customer.getGender());
         existCustomer.setAge(customer.getAge());
         existCustomer.setPhone(customer.getPhone());
-        existCustomer.setEmail(customer.getEmail());
-        existCustomer.setAddress(customer.getAddress());
-        existCustomer.setAvatar(customer.getAvatar());
+        existCustomer.setUserType(customer.getUserType());
         customerService.update(existCustomer);
         return Result.success("更新成功");
     }
@@ -102,7 +96,6 @@ public class ProfileController {
         data.put("realName", admin.getRealName());
         data.put("phone", admin.getPhone());
         data.put("email", admin.getEmail());
-        data.put("role", admin.getRole());
         data.put("userType", "admin");
         return Result.success(data);
     }

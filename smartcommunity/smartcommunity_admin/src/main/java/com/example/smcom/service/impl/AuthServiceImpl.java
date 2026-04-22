@@ -17,8 +17,8 @@ import org.springframework.stereotype.Service;
 @Service
 public class AuthServiceImpl implements AuthService {
 
-    private static final String USER_TYPE_ADMIN = "admin";
-    private static final String USER_TYPE_CUSTOMER = "user";
+    private static final String USER_TYPE_ADMIN = "admin";  // 管理员
+    private static final String USER_TYPE_CUSTOMER = "customer";  // 普通用户
 
     @Autowired
     private AdminService adminService;
@@ -29,44 +29,24 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public LoginResponse login(LoginRequest request) {
         String userType = request.getUserType();
-        validateUserType(userType);
-
-        if (USER_TYPE_ADMIN.equals(userType)) {
-            LoginResponse response = adminService.login(request);
-            response.getUser().setUserType(USER_TYPE_ADMIN);
-            return response;
-        } else if (USER_TYPE_CUSTOMER.equals(userType)) {
+        
+        // 判断是管理员还是普通用户
+        if ("admin".equalsIgnoreCase(userType)) {
+            return adminService.login(request);
+        } else {
+            // 其他情况都当作普通用户处理
             return customerService.login(request);
         }
-
-        throw new BusinessException(400, "无效的用户类型");
     }
 
     @Override
     public RegisterResponse register(RegisterRequest request) {
         String userType = request.getUserType();
-        validateUserType(userType);
-
-        if (USER_TYPE_ADMIN.equals(userType)) {
-            RegisterResponse response = adminService.register(request);
-            response.setUserType(USER_TYPE_ADMIN);
-            return response;
-        } else if (USER_TYPE_CUSTOMER.equals(userType)) {
+        
+        if ("admin".equalsIgnoreCase(userType)) {
+            return adminService.register(request);
+        } else {
             return customerService.register(request);
-        }
-
-        throw new BusinessException(400, "无效的用户类型");
-    }
-
-    /**
-     * 校验用户类型
-     */
-    private void validateUserType(String userType) {
-        if (userType == null || userType.isEmpty()) {
-            throw new BusinessException(400, "用户类型不能为空");
-        }
-        if (!USER_TYPE_ADMIN.equals(userType) && !USER_TYPE_CUSTOMER.equals(userType)) {
-            throw new BusinessException(400, "无效的用户类型，只能是 admin 或 user");
         }
     }
 }

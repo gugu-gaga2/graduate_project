@@ -33,11 +33,6 @@ public interface CustomerMapper {
     Customer selectByPhone(@Param("phone") String phone);
 
     /**
-     * 根据邮箱查询
-     */
-    Customer selectByEmail(@Param("email") String email);
-
-    /**
      * 查询所有用户
      */
     List<Customer> selectAll();

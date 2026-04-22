@@ -3,10 +3,6 @@
     <div class="page-header">
       <h2>房屋管理</h2>
       <div class="header-actions">
-        <select v-model="unitFilter" class="status-select">
-          <option value="">全部单元</option>
-          <option v-for="u in units" :key="u.id" :value="u.id">{{ u.unitName }}</option>
-        </select>
         <select v-model="statusFilter" class="status-select">
           <option value="">全部状态</option>
           <option value="0">空置</option>
@@ -32,13 +28,13 @@
           <tr>
             <th>ID</th>
             <th>房屋编号</th>
-            <th>所属单元</th>
             <th>楼层</th>
             <th>面积(㎡)</th>
             <th>户型</th>
             <th>朝向</th>
             <th>装修</th>
-            <th>物业类型</th>
+            <th>月租(元)</th>
+            <th>售价(元)</th>
             <th>业主</th>
             <th>状态</th>
             <th>操作</th>
@@ -54,13 +50,13 @@
           <tr v-for="item in tableData" :key="item.id">
             <td>{{ item.id }}</td>
             <td>{{ item.houseNo || '-' }}</td>
-            <td>{{ getUnitName(item.unitId) }}</td>
             <td>{{ item.floor ? item.floor + '层' : '-' }}</td>
             <td>{{ item.areaSize ?? '-' }}</td>
             <td>{{ item.houseType || '-' }}</td>
             <td>{{ item.orientation || '-' }}</td>
             <td>{{ getDecorationText(item.decoration) }}</td>
-            <td>{{ getPropertyTypeText(item.propertyType) }}</td>
+            <td>{{ item.rentPrice ? '¥' + item.rentPrice : '-' }}</td>
+            <td>{{ item.salePrice ? '¥' + item.salePrice : '-' }}</td>
             <td>{{ item.ownerName || '-' }}</td>
             <td>
               <span class="status-tag" :class="getStatusClass(item.status)">
@@ -81,7 +77,7 @@
       <button :disabled="pageNum <= 1" @click="changePage(pageNum - 1)">上一页</button>
       <span class="page-info">{{ pageNum }} / {{ pages }}</span>
       <button :disabled="pageNum >= pages" @click="changePage(pageNum + 1)">下一页</button>
-      <select v-model="pageSize" class="page-size-select" @change="pageNum = 1">
+      <select v-model="pageSize" class="page-size-select" @change="loadData">
         <option :value="10">10条/页</option>
         <option :value="20">20条/页</option>
         <option :value="50">50条/页</option>
@@ -96,12 +92,6 @@
           <button class="close-btn" @click="showEdit = false">×</button>
         </div>
         <div class="modal-body">
-          <div class="form-group">
-            <label>所属单元 <span class="required">*</span></label>
-            <select v-model="editForm.unitId">
-              <option v-for="u in units" :key="u.id" :value="u.id">{{ u.unitName }}</option>
-            </select>
-          </div>
           <div class="form-row">
             <div class="form-group">
               <label>房屋编号 <span class="required">*</span></label>
@@ -174,6 +164,16 @@
           </div>
           <div class="form-row">
             <div class="form-group">
+              <label>月租金(元)</label>
+              <input v-model.number="editForm.rentPrice" type="number" step="0.01" placeholder="月租金" />
+            </div>
+            <div class="form-group">
+              <label>售价(元)</label>
+              <input v-model.number="editForm.salePrice" type="number" step="0.01" placeholder="售价" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
               <label>状态</label>
               <select v-model="editForm.status">
                 <option :value="0">空置</option>
@@ -198,54 +198,17 @@ import { ref, reactive, computed, onMounted } from 'vue'
 import api from '@/api'
 
 const loading = ref(false)
-const allData = ref([])
+const tableData = ref([])
 const pageNum = ref(1)
 const pageSize = ref(10)
+const total = ref(0)
 const searchKeyword = ref('')
-const unitFilter = ref('')
 const statusFilter = ref('')
-const units = ref([])
 
 const showEdit = ref(false)
-
-// 前端过滤
-const filteredData = computed(() => {
-  let data = [...allData.value]
-  
-  // 单元筛选
-  if (unitFilter.value) {
-    data = data.filter(item => item.unitId === Number(unitFilter.value))
-  }
-  
-  // 状态筛选
-  if (statusFilter.value !== '') {
-    data = data.filter(item => item.status === Number(statusFilter.value))
-  }
-  
-  // 关键字搜索
-  const keyword = searchKeyword.value.trim().toLowerCase()
-  if (keyword) {
-    data = data.filter(item =>
-      (item.houseNo || '').toLowerCase().includes(keyword) ||
-      (item.ownerName || '').toLowerCase().includes(keyword)
-    )
-  }
-  
-  return data
-})
-
-const total = computed(() => filteredData.value.length)
 const pages = computed(() => Math.ceil(total.value / pageSize.value) || 1)
-
-// 前端分页
-const tableData = computed(() => {
-  const start = (pageNum.value - 1) * pageSize.value
-  const end = start + pageSize.value
-  return filteredData.value.slice(start, end)
-})
 const editForm = reactive({
   id: null,
-  unitId: null,
   houseNo: '',
   floor: null,
   roomCount: null,
@@ -256,31 +219,29 @@ const editForm = reactive({
   decoration: 3,
   propertyType: 1,
   ownerName: '',
+  rentPrice: null,
+  salePrice: null,
   status: 0
 })
 
 onMounted(() => {
-  loadUnits()
   loadData()
 })
-
-async function loadUnits() {
-  try {
-    const res = await api.get('/unit/list', { params: { pageNum: 1, pageSize: 100 } })
-    if (res.code === 200) {
-      units.value = res.data?.list || []
-    }
-  } catch (error) {
-    console.error('加载单元失败', error)
-  }
-}
 
 async function loadData() {
   loading.value = true
   try {
-    const res = await api.get('/house/list')
+    const res = await api.get('/house/list', {
+      params: {
+        pageNum: pageNum.value,
+        pageSize: pageSize.value,
+        keyword: searchKeyword.value,
+        status: statusFilter.value
+      }
+    })
     if (res.code === 200) {
-      allData.value = res.data?.list || res.data || []
+      tableData.value = res.data?.list || []
+      total.value = res.data?.total || 0
     }
   } catch (error) {
     console.error('加载数据失败', error)
@@ -291,22 +252,19 @@ async function loadData() {
 
 function handleSearch() {
   pageNum.value = 1
+  loadData()
 }
 
 function resetSearch() {
   searchKeyword.value = ''
-  unitFilter.value = ''
   statusFilter.value = ''
   pageNum.value = 1
+  loadData()
 }
 
 function changePage(page) {
   pageNum.value = page
-}
-
-function getUnitName(unitId) {
-  const unit = units.value.find(u => u.id === unitId)
-  return unit ? unit.unitName : '-'
+  loadData()
 }
 
 function getDecorationText(decoration) {
@@ -322,7 +280,6 @@ function getPropertyTypeText(type) {
 function addItem() {
   Object.assign(editForm, {
     id: null,
-    unitId: units.value[0]?.id || null,
     houseNo: '',
     floor: null,
     roomCount: null,
@@ -333,6 +290,8 @@ function addItem() {
     decoration: 3,
     propertyType: 1,
     ownerName: '',
+    rentPrice: null,
+    salePrice: null,
     status: 0
   })
   showEdit.value = true
@@ -341,7 +300,6 @@ function addItem() {
 function editItem(item) {
   Object.assign(editForm, {
     id: item.id,
-    unitId: item.unitId,
     houseNo: item.houseNo || '',
     floor: item.floor ?? null,
     roomCount: item.roomCount ?? null,
@@ -352,13 +310,15 @@ function editItem(item) {
     decoration: item.decoration ?? 3,
     propertyType: item.propertyType ?? 1,
     ownerName: item.ownerName || '',
+    rentPrice: item.rentPrice ?? null,
+    salePrice: item.salePrice ?? null,
     status: item.status ?? 0
   })
   showEdit.value = true
 }
 
 async function saveItem() {
-  if (!editForm.houseNo || !editForm.unitId || editForm.floor === null) {
+  if (!editForm.houseNo || editForm.floor === null) {
     alert('请填写必填项')
     return
   }
@@ -557,6 +517,7 @@ function getStatusClass(status) {
   align-items: center;
   justify-content: flex-end;
   gap: 10px;
+  padding: 10px 0;
 }
 
 .pagination .total {

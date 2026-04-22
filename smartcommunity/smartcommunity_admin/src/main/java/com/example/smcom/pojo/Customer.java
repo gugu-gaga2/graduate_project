@@ -5,7 +5,7 @@ import lombok.Data;
 import java.util.Date;
 
 /**
- * 普通用户表
+ * 用户信息表
  * @TableName customer
  */
 @Data
@@ -46,44 +46,9 @@ public class Customer {
     private String phone;
 
     /**
-     * 用户邮箱（唯一）
-     */
-    private String email;
-
-    /**
-     * 用户角色（user=普通用户）
-     */
-    private String role;
-
-    /**
      * 状态（0=禁用，1=启用）
      */
     private Integer status;
-
-    /**
-     * 用户家庭住址
-     */
-    private String address;
-
-    /**
-     * 用户缴费情况（如：正常/欠费/已结清）
-     */
-    private String payStatus;
-
-    /**
-     * 用户房屋信息（如：楼栋号、房号）
-     */
-    private String houseInfo;
-
-    /**
-     * 用户房产资料（如：房产证号、产权人）
-     */
-    private String houseProperty;
-
-    /**
-     * 用户头像/照片URL
-     */
-    private String avatar;
 
     /**
      * 创建时间
@@ -94,4 +59,9 @@ public class Customer {
      * 更新时间
      */
     private Date updateTime;
+
+    /**
+     * 用户类型（0=游客，1=居民，2=工作人员）
+     */
+    private Integer userType;
 }

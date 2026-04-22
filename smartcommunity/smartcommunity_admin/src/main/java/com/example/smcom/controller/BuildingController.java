@@ -3,6 +3,7 @@ package com.example.smcom.controller;
 import com.example.smcom.common.Result;
 import com.example.smcom.pojo.Building;
 import com.example.smcom.service.BuildingService;
+import com.example.smcom.service.HouseService;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,6 +17,9 @@ public class BuildingController {
 
     @Autowired
     private BuildingService buildingService;
+
+    @Autowired
+    private HouseService houseService;
 
     @PostMapping
     public Result<Building> create(@RequestBody Building building) {
@@ -58,5 +62,14 @@ public class BuildingController {
     public Result<String> delete(@PathVariable Long id) {
         buildingService.delete(id);
         return Result.success("删除成功");
+    }
+
+    /**
+     * 根据楼栋信息批量生成房屋
+     */
+    @PostMapping("/{id}/generate-houses")
+    public Result<String> generateHouses(@PathVariable Long id) {
+        int count = houseService.batchCreateByBuilding(id);
+        return Result.success("成功生成 " + count + " 套房屋");
     }
 }

@@ -56,6 +56,19 @@
         SELECT COUNT(*) FROM repair_order WHERE status = #{status}
     </select>
 
+    <!-- 根据指派人ID查询（物业人员查看自己被指派的任务） -->
+    <select id="selectByAssigneeId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM repair_order
+        WHERE assignee_id = #{assigneeId}
+        ORDER BY
+            CASE status
+                WHEN 1 THEN 0  -- 处理中优先
+                ELSE 1
+            END,
+            urgency_level DESC,
+            create_time DESC
+    </select>
+
     <insert id="insertSelective" parameterType="com.example.smcom.pojo.RepairOrder" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO repair_order
         <trim prefix="(" suffix=")" suffixOverrides=",">

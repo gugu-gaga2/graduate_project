@@ -10,11 +10,10 @@ import java.util.Date;
 @Data
 public class House {
     private Long id;
-    private Long unitId;
     private Long buildingId;
     private Long communityId;
-    private String houseNo;
-    private Integer floor;
+    private String houseNo;      // 房号，如 "101"、"2801"
+    private Integer floor;       // 楼层
     private Integer roomCount;
     private Integer hallCount;
     private BigDecimal areaSize;
@@ -35,6 +34,9 @@ public class House {
     
     // 关联字段（非数据库字段）
     private String buildingName;
-    private String unitName;
     private String communityName;
+
+    // 筛选字段（非数据库字段）
+    private BigDecimal minArea;  // 最小面积
+    private BigDecimal maxArea;  // 最大面积
 }

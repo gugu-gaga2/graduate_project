@@ -15,7 +15,8 @@ public class Building {
     private Integer buildingType;
     private Integer totalFloors;
     private Integer totalUnits;
-    private Integer totalHouseholds;
+    private Integer householdsPerFloor;  // 每层户数
+    private Integer totalHouseholds;     // 总户数（自动计算）
     private Integer buildYear;
     private Integer status;
     private Date createTime;

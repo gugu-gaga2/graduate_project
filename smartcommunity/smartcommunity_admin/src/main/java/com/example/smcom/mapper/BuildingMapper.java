@@ -10,4 +10,5 @@ public interface BuildingMapper {
     Building selectByPrimaryKey(Long id);
     List<Building> selectByCommunityId(Long communityId);
     List<Building> selectAll();
+    Building selectByCommunityIdAndNo(Long communityId, String buildingNo);
 }

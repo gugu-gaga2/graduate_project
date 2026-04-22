@@ -25,8 +25,6 @@ public class LoginResponse {
         private String username;
         private String realName;
         private String phone;
-        private String email;
-        private String role;
         /**
          * 用户类型：admin-管理员，customer-普通用户
          */

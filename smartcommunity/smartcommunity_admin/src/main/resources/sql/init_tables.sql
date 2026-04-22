@@ -458,11 +458,13 @@ CREATE TABLE `notice_read` (
 -- 初始化数据
 -- ============================================
 
--- 初始化服务分类数据
+-- 初始化服务分类数据（与 nearby_service_data.sql 保持一致）
 INSERT INTO `service_category` (`name`, `code`, `icon`, `sort_order`, `description`, `status`) VALUES
-('餐饮美食', 'food', 'food-icon', 1, '周边餐饮美食服务', 1),
-('生活服务', 'life', 'life-icon', 2, '洗衣、理发、家政等生活服务', 1),
-('医疗健康', 'health', 'health-icon', 3, '医院、药店、诊所等医疗服务', 1),
-('教育培训', 'education', 'education-icon', 4, '学校、培训机构等教育服务', 1),
-('购物便利', 'shopping', 'shopping-icon', 5, '超市、便利店等购物服务', 1),
-('休闲娱乐', 'entertainment', 'entertainment-icon', 6, '健身房、KTV等休闲娱乐', 1);
+('餐饮美食', 'FOOD', '🍽️', 1, '各类餐厅、小吃、饮品店', 1),
+('生活服务', 'LIFE', '🏪', 2, '便利店、洗衣店、维修服务等', 1),
+('医疗健康', 'HEALTH', '🏥', 3, '医院、诊所、药店', 1),
+('教育培训', 'EDUCATION', '📚', 4, '培训学校、兴趣班', 1),
+('休闲娱乐', 'ENTERTAINMENT', '🎮', 5, '健身房、电影院、KTV', 1),
+('美容美发', 'BEAUTY', '💇', 6, '理发店、美容院、美甲店', 1),
+('家政服务', 'HOUSEKEEPING', '🧹', 7, '保洁、保姆、月嫂', 1),
+('汽车服务', 'AUTOMOTIVE', '🚗', 8, '洗车、维修、加油站', 1);
